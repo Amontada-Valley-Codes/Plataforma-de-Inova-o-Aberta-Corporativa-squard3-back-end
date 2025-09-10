@@ -6,10 +6,45 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Desafio {
+  id String @id @default(uuid())
+  nome String
+  dataDeInicio DateTime
+  dataDeFim DateTime
+  tema String
+  publicar Opcao
+}
+
+enum Opcao {
+  PUBLICO
+  RESTRITO
+}
+
+model Startup {
+  id String @id @default(uuid())
+  nome String
+  cnpj String @db.VarChar(18) @unique
+  segmentoDeAtuacao String
+  problemasQueResolve String
+  tecnologias String
+  estagioDeMaturidade Estagio
+  localizacao String
+  fundadoores String[]
+  pitch String
+  links String[]
+}
+
+enum Estagio {
+  IDEACAO
+  OPERACAO
+  TRACAO
+  ESCALA
+}
+
