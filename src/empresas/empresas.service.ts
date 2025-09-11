@@ -15,4 +15,8 @@ export class EmpresasService {
         })
         return empresa
     }
+
+    async pegarEmpresa() {
+        return this.prisma.corporacao.findMany()
+    }
 }

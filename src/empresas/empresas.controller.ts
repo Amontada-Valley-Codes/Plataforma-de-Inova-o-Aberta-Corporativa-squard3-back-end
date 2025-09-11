@@ -1,7 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import { EmpresasService } from './empresas.service';
 import { CreateEmpresasDto } from './dto/create-empresas.dto';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { GetUser } from 'src/decorators/user.decorator';
 
 @ApiBearerAuth()
 @Controller('empresas')
@@ -14,5 +15,13 @@ export class EmpresasController {
     @ApiResponse({status: 400, description: "Dados inválidos"})
     async registrarEmpresa(@Body() data: CreateEmpresasDto) {
         return this.empresasService.cadastrarEmpresas(data)
+    }
+
+    @Get()
+    @ApiOperation({summary: "Listar a empresa do usuário"})
+    @ApiResponse({status: 201, description: "Empresa encontrada com sucesso"})
+    @ApiResponse({status: 400, description: "Dados inválidos"})
+    async listarEmpresa(@GetUser() user: any) {
+        return this.empresasService.pegarEmpresa()
     }
 }
