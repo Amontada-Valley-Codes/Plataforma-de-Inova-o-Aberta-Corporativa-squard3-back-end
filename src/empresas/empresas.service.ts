@@ -16,7 +16,7 @@ export class EmpresasService {
         return empresa
     }
 
-    async pegarEmpresa() {
-        return this.prisma.corporacao.findMany()
+    async pegarEmpresa(id: string) {
+        return this.prisma.corporacao.findUnique({ where: {id}})
     }
 }
