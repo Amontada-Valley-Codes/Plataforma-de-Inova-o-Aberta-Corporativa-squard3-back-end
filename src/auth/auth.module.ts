@@ -9,6 +9,7 @@ import { JwtStrategy } from './jwt.strategy';
 
 @Module({
   imports: [
+    ConfigModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -18,7 +19,7 @@ import { JwtStrategy } from './jwt.strategy';
       })
     })
   ],
-  providers: [AuthService, PrismaService, JwtStrategy, ConfigService],
+  providers: [AuthService, PrismaService, JwtStrategy],
   controllers: [AuthController]
 })
 export class AuthModule { }
