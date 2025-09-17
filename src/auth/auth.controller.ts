@@ -15,4 +15,5 @@ export class AuthController {
     async login(@Body() credentials: LoginDto): Promise<LoginResponseDto> {
         return this.authService.login(credentials)
     }
+    
 }
