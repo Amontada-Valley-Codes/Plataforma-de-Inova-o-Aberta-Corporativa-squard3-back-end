@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 import { sign } from 'jsonwebtoken';
 import { Role } from '@prisma/client';
@@ -21,17 +21,20 @@ export class InviteService {
 
         const inviteLink = `https://meusite.com/register?token=${token}`;
 
-        await this.mailerService.sendMail({
-            to: email,
-            subject: 'Convite para se cadastrar na Amontada Valley 🚀',
-            text: `Você foi convidado! Use este link para se registrar: ${inviteLink}`,
-            html: `
-        <h2>Você foi convidado!</h2>
-        <p>Acesse o link abaixo para completar seu cadastro:</p>
-        <a href="${inviteLink}">${inviteLink}</a>
-        <p><i>O link expira em 15 minutos.</i></p>
-      `,
-        });
+
+        try {
+            await this.mailerService.sendMail({
+                to: email,
+                subject: 'Convite para se cadastrar 🚀',
+                text: `Você foi convidado! Use este link para se registrar: ${inviteLink}`,
+                html: `<p>Você foi convidado! Use este link para se registrar:</p>
+               <a href="${inviteLink}">${inviteLink}</a>
+               <p>O link expira em 15 minutos.</p>`,
+            });
+        } catch (err) {
+            console.log(err)
+            throw new BadRequestException('Falha ao enviar e-mail')
+        }
 
         return { inviteLink };
     }

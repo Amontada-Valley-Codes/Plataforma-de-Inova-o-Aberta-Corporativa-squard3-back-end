@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt'
 import { LoginDto } from './dto/login.dto';
 import { Role } from '@prisma/client';
 import { RegisterUserDto } from './dto/register.dto';
+import { JwtPayload } from 'jsonwebtoken';
 
 
 @Injectable()
@@ -29,7 +30,7 @@ export class AuthService {
             credentials.email,
             credentials.password
         )         
-        const payload = {
+        const payload:JwtPayload = {
             userId: user.id,
             email: user.email,
             role: user.role,

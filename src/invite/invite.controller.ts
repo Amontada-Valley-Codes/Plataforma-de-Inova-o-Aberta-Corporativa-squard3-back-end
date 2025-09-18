@@ -1,11 +1,12 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards } from '@nestjs/common';
 import { InviteService } from './invite.service';
-import { Role } from '@prisma/client';
-import { ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { CreateUserInviteDto } from './dto/invite.dto';
 import { GetUser } from 'src/decorators/user.decorator';
+import { jwtAuthGuard } from 'src/auth/jwt.guard';
 
-
+@ApiBearerAuth()
+@UseGuards(jwtAuthGuard)
 @Controller('invite')
 export class InviteController {
     constructor(private readonly inviteService: InviteService) { }
