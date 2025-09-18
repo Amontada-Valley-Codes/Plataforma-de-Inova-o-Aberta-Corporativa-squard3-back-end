@@ -24,6 +24,9 @@ model Desafio {
   // relacionamento N:1 com corporação
   corporacaoId String
   corporacao Corporacao @relation(fields: [corporacaoId], references: [id])
+
+  
+  conexoes Conexao[]
 }
 
 enum Opcao {
@@ -43,6 +46,9 @@ model Startup {
   fundadoores String[]
   pitch String
   links String[]
+
+  
+  conexoes Conexao[]
 }
 
 enum Estagio {
@@ -83,3 +89,25 @@ enum Role {
   GESTOR
   ADMIN
 }
+
+model Conexao {
+  id String @id @default(uuid())
+  status ConexaoStatus
+  dataCriacao DateTime @default(now())
+  
+  desafioId String
+  desafio Desafio @relation(fields: [desafioId] ,references: [id])
+
+  startupId String
+  startup Startup @relation(fields: [startupId], references: [id])
+
+  @@unique([desafioId,startupId])
+  
+}
+
+enum ConexaoStatus {
+  PEDENTE
+  ACEITADA
+  REJEITADA
+}
+
