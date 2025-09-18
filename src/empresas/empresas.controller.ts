@@ -24,7 +24,6 @@ export class EmpresasController {
     @ApiResponse({status: 201, description: "Empresa encontrada com sucesso"})
     @ApiResponse({status: 400, description: "Dados inválidos"})
     async listarEmpresa(@GetUser() user: any) {
-        console.log(user)
         return this.empresasService.pegarEmpresa(user.corporacaoId)
     }
 }
