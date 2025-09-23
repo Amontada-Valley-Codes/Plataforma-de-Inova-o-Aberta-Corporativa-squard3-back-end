@@ -1,10 +1,13 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { ValidationPipe } from "@nestjs/common"
+import { Logger, ValidationPipe } from "@nestjs/common"
 
 async function bootstrap() {
   
+  const logger = new Logger('Bootstrap');
+  const API_PORT = process.env.API_PORT ?? 3000;
+
   const app = await NestFactory.create(AppModule)
   const config = new DocumentBuilder()
   .setTitle('API de Plataforma de Inovação Aberta Corporativa')
@@ -12,7 +15,6 @@ async function bootstrap() {
     'Documentação da API com NestJS + Prisma + Swagger'
   )
   .setVersion('1.0')
-  .addTag('corporação')
   .addBearerAuth({
     type:'http',
     scheme: 'bearer',
@@ -20,8 +22,6 @@ async function bootstrap() {
     name: 'Authorization',
     in: 'header'
   })
-
-
   .build()
 
   const document = SwaggerModule.createDocument(app, config)
@@ -35,11 +35,12 @@ async function bootstrap() {
     })
   )
   app.enableCors({
-    origin: process.env.CORS_ORIGIN || '*', 
+    origin: process.env.FRONT_END || 'localhost:3000', 
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', 
     credentials: true, 
   });
-
-  await app.listen(process.env.API_PORT ?? 3000)
+  await app.listen(API_PORT)
+  logger.log(`Server is running`);
+  logger.log(`Link to the documentation: http://localhost:${API_PORT}/api`);
 }
 bootstrap();
