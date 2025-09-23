@@ -24,10 +24,48 @@ export class DesafiosService {
     })
   }
 
-  async findOne(id: string) {
-    return await this.prisma.desafio.findUnique({
-      where: {id},
+  async findAllPublics() {
+    return this.prisma.desafio.findMany({
+      where: { publicar: Opcao.PUBLICO },
+      select: {
+        id: true,
+        nome: true,
+        tema: true,
+        dataDeFim: true,
+        corporacao: {
+          select: { nome: true },
+        }
+      },
+      orderBy: { dataDeFim: 'asc' },
     })
+  }
+
+  async findOne(id: string, details = false): Promise<Desafio | null> {
+    const desafio = await this.prisma.desafio.findUnique({
+      where: { id },
+      include: details ? {
+        corporacao: {
+          select: {
+            id: true,
+            nome: true,
+            cnpj: true,
+            usuarios: {
+              select: {
+                id: true,
+                nome: true,
+                email: true,
+                role: true,
+              }
+            }
+          }
+        }
+      }
+        : undefined
+    })
+
+    if (!desafio) throw new NotFoundException(`Desafio ID ${id} não encontrado`)
+
+    return desafio
   }
 
   async update(id: string, data: UpdateDesafioDto) {

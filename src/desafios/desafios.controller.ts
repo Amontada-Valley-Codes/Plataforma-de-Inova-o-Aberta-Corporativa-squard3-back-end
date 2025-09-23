@@ -13,13 +13,23 @@ export class DesafiosController {
   }
 
   @Get('empresa/:corporacaoId')
-  findAll(@Param('corporacaoId') corporacaoId: string) {
+  findAllByEnterprise(@Param('corporacaoId') corporacaoId: string) {
     return this.desafiosService.findAllByEnterprise(corporacaoId);
+  }
+
+  @Get('publicos')
+  findAllPublics() {
+    return this.desafiosService.findAllPublics()
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.desafiosService.findOne(id);
+  }
+
+  @Get(':id')
+  findOneWithDetails(@Param('id') id: string) {
+    return this.desafiosService.findOne(id, true)
   }
 
   @Put(':id')
