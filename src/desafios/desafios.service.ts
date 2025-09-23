@@ -9,6 +9,11 @@ export class DesafiosService {
   constructor(private prisma: PrismaService) { }
 
   async create(data: CreateDesafioDto) {
+    const corp = await this.prisma.desafio.findUnique({
+      where: { id: data.corporacaoId },
+    })
+    if (!corp) throw new NotFoundException(`Corporação ID ${data.corporacaoId} não encontrada`)
+
     return await this.prisma.desafio.create({ data })
   }
 
