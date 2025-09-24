@@ -73,8 +73,8 @@ model Usuario {
   role Role @default(COMUM)
 
   // relacionamento N:1 com corporação
-  corporacaoId String
-  corporacao Corporacao @relation(fields: [corporacaoId], references: [id])
+  corporacaoId String?
+  corporacao Corporacao? @relation(fields: [corporacaoId], references: [id])
 }
 
 enum Role {
