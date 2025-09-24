@@ -2,13 +2,15 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 import { sign } from 'jsonwebtoken';
 import { Role } from '@prisma/client';
+import { EmpresasService } from 'src/empresas/empresas.service';
 
 @Injectable()
 export class InviteService {
-    constructor(private readonly mailerService: MailerService) { }
+    constructor(private readonly mailerService: MailerService,private empresa:EmpresasService) { }
 
     async generateInvite(email: string, role: Role, corporacaoId: string) {
         const jwtSecret = process.env.SECRET_KEY
+        const FRONT_END_URL=process.env.FRONT_END_URL
 
         if (!jwtSecret) {
             throw new Error("SECRET_KEY não está definida")
@@ -19,17 +21,32 @@ export class InviteService {
             { expiresIn: '15m' },
         );
 
-        const inviteLink = `https://meusite.com/register?token=${token}`;
-
+        const inviteLink = `https://${FRONT_END_URL}/register?token=${token}`;
+        const Corporacao = await this.empresa.pegarEmpresa(corporacaoId)
 
         try {
             await this.mailerService.sendMail({
                 to: email,
                 subject: 'Convite para se cadastrar 🚀',
                 text: `Você foi convidado! Use este link para se registrar: ${inviteLink}`,
-                html: `<p>Você foi convidado! Use este link para se registrar:</p>
-               <a href="${inviteLink}">${inviteLink}</a>
-               <p>O link expira em 15 minutos.</p>`,
+                html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+    <div style="background-color: #f4f4f4; padding: 20px; text-align: center;">
+        <h1 style="color: #333;">Convite Especial para Você!</h1>
+    </div>
+    <div style="padding: 20px; text-align: center;">
+        <p style="font-size: 16px; color: #555;">Olá,</p>
+        <p style="font-size: 18px; color: #333;">Você foi convidado(a) para se juntar à plataforma da **${Corporacao?.nome}**.</p>
+        <p style="font-size: 16px; color: #555;">Use o link abaixo para criar sua conta e começar a explorar:</p>
+        <a href="${inviteLink}" style="display: inline-block; padding: 12px 24px; margin: 20px 0; font-size: 18px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none;">
+            Acessar a plataforma
+        </a>
+        <p style="font-size: 14px; color: #888;">Este link é pessoal e expira em 15 minutos.</p>
+    </div>
+    <div style="background-color: #f4f4f4; padding: 15px; text-align: center; font-size: 12px; color: #999;">
+        <p>Se você não solicitou este convite, por favor, ignore este e-mail.</p>
+    </div>
+</div>`,
             });
         } catch (err) {
             console.log(err)
