@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Role } from "@prisma/client";
-import { IsEmail, IsEnum, IsNotEmpty, IsString } from "class-validator";
+import { IsEmail, IsEnum, IsNotEmpty, IsString, ValidateIf } from "class-validator";
 
 export class RegisterUserDto {
     @ApiProperty({example: "Jefferson", description: "Nome do usuário"})
@@ -18,6 +18,7 @@ export class RegisterUserDto {
     @IsNotEmpty({message: 'A senha é obrigatória'})
     password: string
 
+    @ValidateIf(o => o.role !== Role.ADMIN)
     @ApiProperty({example: "657483idhfb", description: "ID da corporação"})
     @IsString()
     @IsNotEmpty({message: "O ID da corporação é obrigatório"})
