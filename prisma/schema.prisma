@@ -33,7 +33,7 @@ model Desafio {
   corporacaoId String
   corporacao Corporacao @relation(fields: [corporacaoId], references: [id])
 
-  status Funil
+  status Funil @default(GERACAO)
   
   conexoes Conexao[]
 }
