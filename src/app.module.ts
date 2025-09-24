@@ -1,12 +1,38 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { DesafiosModule } from './desafios/desafios.module';
+import { AuthModule } from './auth/auth.module';
+import { EmpresasModule } from './empresas/empresas.module';
+import { InviteModule } from './invite/invite.module';
+import { MailerModule } from '@nestjs-modules/mailer';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { StartupsModule } from './startups/startups.module';
+import { DeshboardModule } from './deshboard/deshboard.module';
 
 @Module({
-  imports: [PrismaModule, DesafiosModule],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    MailerModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        transport: {
+          host: 'smtp.gmail.com',
+          port: 465,
+          secure: true,
+          auth: {
+            user: configService.get('EMAIL_USER'),
+            pass: configService.get('EMAIL_PASS'),
+          },
+        },
+        defaults: {
+          from: `"Suporte" <${configService.get('EMAIL_USER')}>`,
+        },
+      }),
+      inject: [ConfigService],
+    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DeshboardModule, DesafiosModule],
+  controllers: [],
+  providers: [],
 })
-export class AppModule {}
+export class AppModule { }
