@@ -7,6 +7,7 @@ import { MailerModule } from '@nestjs-modules/mailer';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StartupsModule } from './startups/startups.module';
 import { DeshboardModule } from './deshboard/deshboard.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -30,7 +31,7 @@ import { DeshboardModule } from './deshboard/deshboard.module';
         },
       }),
       inject: [ConfigService],
-    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DeshboardModule],
+    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DeshboardModule, UserModule],
   controllers: [],
   providers: [],
 })
