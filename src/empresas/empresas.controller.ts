@@ -2,8 +2,8 @@ import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { EmpresasService } from './empresas.service';
 import { CreateEmpresasDto } from './dto/create-empresas.dto';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { GetUser } from 'src/decorators/user.decorator';
-import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { GetUser } from '../decorators/user.decorator';
+import { jwtAuthGuard } from '../auth/jwt.guard';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
