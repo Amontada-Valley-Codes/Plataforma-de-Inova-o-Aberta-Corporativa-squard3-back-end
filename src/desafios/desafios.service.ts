@@ -8,13 +8,14 @@ import { Desafio, Opcao } from '@prisma/client';
 export class DesafiosService {
   constructor(private prisma: PrismaService) { }
 
-  async create(data: CreateDesafioDto) {
-    const corp = await this.prisma.desafio.findUnique({
-      where: { id: data.corporacaoId },
-    })
-    if (!corp) throw new NotFoundException(`Corporação ID ${data.corporacaoId} não encontrada`)
-
-    return await this.prisma.desafio.create({ data })
+  async create(data: CreateDesafioDto,corporacaoId:string) {
+    
+    return await this.prisma.desafio.create({
+       data:{
+        ...data,
+        corporacaoId
+      }
+      })
   }
 
   async findAllByEnterprise(corporacaoId: string) {
@@ -40,9 +41,9 @@ export class DesafiosService {
     })
   }
 
-  async findOne(id: string, details = false): Promise<Desafio | null> {
+  async findOne(id: string, details:boolean, corporacaoId:string ): Promise<Desafio | null> {
     const desafio = await this.prisma.desafio.findUnique({
-      where: { id },
+      where: { id, corporacaoId },
       include: details ? {
         corporacao: {
           select: {

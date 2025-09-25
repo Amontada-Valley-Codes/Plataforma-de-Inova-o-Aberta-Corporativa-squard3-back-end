@@ -18,7 +18,5 @@ export class CreateDesafioDto {
 
     @IsEnum(Opcao)
     publicar: Opcao
-
-    @IsUUID()
-    corporacaoId: string
+    
 }
