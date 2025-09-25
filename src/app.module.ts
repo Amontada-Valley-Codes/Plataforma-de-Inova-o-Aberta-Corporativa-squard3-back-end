@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from './prisma/prisma.module';
+import { DesafiosModule } from './desafios/desafios.module';
 import { AuthModule } from './auth/auth.module';
 import { EmpresasModule } from './empresas/empresas.module';
 import { InviteModule } from './invite/invite.module';
@@ -31,7 +32,7 @@ import { UserModule } from './user/user.module';
         },
       }),
       inject: [ConfigService],
-    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DeshboardModule, UserModule],
+    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DeshboardModule, UserModule, DesafiosModule],
   controllers: [],
   providers: [],
 })
