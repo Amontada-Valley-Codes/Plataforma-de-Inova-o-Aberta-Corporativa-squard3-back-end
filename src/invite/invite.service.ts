@@ -2,7 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 import { sign } from 'jsonwebtoken';
 import { Role } from '@prisma/client';
-import { EmpresasService } from 'src/empresas/empresas.service';
+import { EmpresasService } from '../empresas/empresas.service';
 
 @Injectable()
 export class InviteService {
