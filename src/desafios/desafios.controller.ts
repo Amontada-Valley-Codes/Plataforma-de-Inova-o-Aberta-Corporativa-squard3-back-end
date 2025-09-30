@@ -33,6 +33,11 @@ export class DesafiosController {
     return this.desafiosService.findAllByEnterprise(user.corporacaoId);
   }
 
+  @Get('kanban')
+  findByFunnel() {
+    return this.desafiosService.findByFunnel()
+  }
+
   @Get('publicos')
   @ApiOperation({
     summary: 'Listar desafios públicos',
