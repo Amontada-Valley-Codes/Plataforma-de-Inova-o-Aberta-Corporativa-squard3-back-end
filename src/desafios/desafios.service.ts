@@ -2,20 +2,20 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateDesafioDto } from './dto/create-desafio.dto';
 import { UpdateDesafioDto } from './dto/update-desafio.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { Desafio, Opcao } from '@prisma/client';
+import { Desafio, Opcao, Funil } from '@prisma/client';
 
 @Injectable()
 export class DesafiosService {
   constructor(private prisma: PrismaService) { }
 
-  async create(data: CreateDesafioDto,corporacaoId:string) {
-    
+  async create(data: CreateDesafioDto, corporacaoId: string) {
+
     return await this.prisma.desafio.create({
-       data:{
+      data: {
         ...data,
         corporacaoId
       }
-      })
+    })
   }
 
   async findAllByEnterprise(corporacaoId: string) {
@@ -41,7 +41,7 @@ export class DesafiosService {
     })
   }
 
-  async findOne(id: string, details:boolean, corporacaoId:string ): Promise<Desafio | null> {
+  async findOne(id: string, details: boolean, corporacaoId: string): Promise<Desafio | null> {
     const desafio = await this.prisma.desafio.findUnique({
       where: { id, corporacaoId },
       include: details ? {
@@ -86,5 +86,79 @@ export class DesafiosService {
     } catch {
       throw new NotFoundException(`Desafio com ID ${id} não encontrado`)
     }
+  }
+  async contarStartupsConectadas(corporacaoId: string) {
+    const conexoes = await this.prisma.conexao.findMany({
+      where: { desafio: { corporacaoId } },
+      select: { startupId: true },
+    });
+
+    const totalStartups = new Set(conexoes.map(c => c.startupId)).size;
+    return totalStartups;
+
+  }
+
+  async countTotalCriados(corporacaoId: string): Promise<number> {
+    return this.prisma.desafio.count({
+      where: { corporacaoId },
+    });
+  }
+
+  async countConcluidos(isConcluido: Boolean, corporacaoId: string): Promise<number> {
+    if (isConcluido) {
+      return this.prisma.desafio.count({
+        where: {
+          corporacaoId,
+          status: Funil.EXPERIMENTACAO,
+        },
+      });
+    } else {
+      return this.prisma.desafio.count({
+        where: {
+          corporacaoId,
+          status: {
+            not: Funil.EXPERIMENTACAO,
+          },
+        },
+      });
+    }
+  }
+
+  async countVisibilidade(status: Opcao, corporacaoId: string) {
+    if (status == Opcao.PUBLICO) {
+      return this.prisma.desafio.count({
+        where: {
+          corporacaoId,
+          publicar: Opcao.PUBLICO,
+        },
+      });
+    } else {
+      return this.prisma.desafio.count({
+        where: {
+          corporacaoId,
+          publicar: Opcao.RESTRITO,
+        },
+      });
+    }
+  }
+
+  async getEstatisticasDesafios(corporacaoId: string) {
+    const [startupsConectadas,totalCriados, concluidos, pendentes, publicos, privados] = await Promise.all([
+      this.contarStartupsConectadas(corporacaoId),
+      this.countTotalCriados(corporacaoId),
+      this.countConcluidos(true,corporacaoId),
+      this.countConcluidos(false,corporacaoId),
+      this.countVisibilidade(Opcao.PUBLICO,corporacaoId),
+      this.countVisibilidade(Opcao.RESTRITO,corporacaoId),
+    ]);
+
+    return {
+      startupsConectadas,
+      totalCriados,
+      concluidos,
+      pendentes,
+      publicos,
+      privados,
+    };
   }
 }
