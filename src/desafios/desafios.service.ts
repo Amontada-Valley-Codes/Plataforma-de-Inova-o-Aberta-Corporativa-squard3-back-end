@@ -34,7 +34,7 @@ export class DesafiosService {
         tema: true,
         dataDeFim: true,
         corporacao: {
-          select: { nome: true },
+          select: { nomeLegal: true },
         }
       },
       orderBy: { dataDeFim: 'asc' },
@@ -48,7 +48,7 @@ export class DesafiosService {
         corporacao: {
           select: {
             id: true,
-            nome: true,
+            nomeLegal: true,
             cnpj: true,
             usuarios: {
               select: {

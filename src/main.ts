@@ -7,7 +7,7 @@ async function bootstrap() {
   
   const logger = new Logger('Bootstrap');
   const API_PORT = process.env.API_PORT ?? 3000;
-
+  const LINK_SERVIDOR = process.env.LINK_SERVIDOR ?? `localhost:${API_PORT}`
   const app = await NestFactory.create(AppModule)
   const config = new DocumentBuilder()
   .setTitle('API de Plataforma de Inovação Aberta Corporativa')
@@ -40,7 +40,11 @@ async function bootstrap() {
     credentials: true, 
   });
   await app.listen(API_PORT)
-  logger.log(`Server is running`);
-  logger.log(`Link to the documentation: http://localhost:${API_PORT}/api`);
+  const BLUE = '\x1b[34m'; // Código para cor azul
+  const BRIGHT = '\x1b[1m'; // Código para texto brilhante/negrito
+  logger.log(`
+    ${BRIGHT}${BLUE}Server is running
+    ${BRIGHT}${BLUE}Link to the documentation: http://${LINK_SERVIDOR}/api
+    `);
 }
 bootstrap();

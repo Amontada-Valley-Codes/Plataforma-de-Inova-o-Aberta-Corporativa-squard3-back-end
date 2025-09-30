@@ -8,10 +8,7 @@ export class EmpresasService {
 
     async cadastrarEmpresas(data: CreateEmpresasDto) {
         const empresa = await this.prisma.corporacao.create({
-            data: {
-                nome: data.nome,
-                cnpj: data.cnpj
-            }
+            data: data
         })
         return empresa
     }
