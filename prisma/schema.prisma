@@ -68,10 +68,27 @@ enum Estagio {
 }
 
 model Corporacao {
-  id String @id @default(uuid())
-  nome String
-  cnpj String @db.VarChar(18) @unique
-  
+  // --- IDENTIFICAÇÃO E REGISTRO ---
+  id                  String      @id @default(uuid())
+  cnpj                String   @unique @db.VarChar(18) // CNPJ/NIF. Único para cada empresa
+  nomeLegal           String   @db.VarChar(255)
+  nomeFantasia        String?  @db.VarChar(255) // Opcional
+  dataFundacao        DateTime? @db.Date // Opcional
+
+  // --- LOCALIZAÇÃO ---
+  enderecoPrincipal   String   @db.VarChar(255)
+
+  // --- CONTATO E CLASSIFICAÇÃO ---
+  telefonePrincipal   String?  @db.VarChar(20)
+  emailGeral          String?  @db.VarChar(150)
+  website             String?  @db.VarChar(255)
+  setor               String   @db.VarChar(100) // Ex: "Tecnologia", "Finanças"
+  porte               String   @db.VarChar(50)  // Ex: "Pequena", "Média", "Grande"
+
+  // --- STATUS E METADADOS ---
+  ativa               Boolean  @default(true) // Se a empresa está ativa no sistema
+  dataCriacao         DateTime @default(now())
+  dataAtualizacao     DateTime @updatedAt
 
   // relacionamento 1:N com desafio
   desafios Desafio[]

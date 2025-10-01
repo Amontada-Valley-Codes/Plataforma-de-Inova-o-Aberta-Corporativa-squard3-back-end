@@ -1,20 +1,25 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Put, UseGuards } from '@nestjs/common';
 import { DesafiosService } from './desafios.service';
 import { CreateDesafioDto } from './dto/create-desafio.dto';
 import { UpdateDesafioDto } from './dto/update-desafio.dto';
-
+import { GetUser } from 'src/decorators/user.decorator';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
+@ApiBearerAuth()
+@UseGuards(jwtAuthGuard)
 @Controller('desafios')
 export class DesafiosController {
   constructor(private readonly desafiosService: DesafiosService) {}
 
   @Post()
-  create(@Body() dto: CreateDesafioDto) {
-    return this.desafiosService.create(dto);
+  create(@Body() dto: CreateDesafioDto, @GetUser() user:any) {
+    return this.desafiosService.create(dto,user.corporacaoId);
   }
 
-  @Get('empresa/:corporacaoId')
-  findAllByEnterprise(@Param('corporacaoId') corporacaoId: string) {
-    return this.desafiosService.findAllByEnterprise(corporacaoId);
+  @Get()
+  findAllByEnterprise(@GetUser() user: any) {
+    return this.desafiosService.findAllByEnterprise(user.corporacaoId);
   }
 
   @Get('publicos')
@@ -23,13 +28,13 @@ export class DesafiosController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.desafiosService.findOne(id);
+  findOne(@Param('id') id: string, @GetUser() user: any) {
+    return this.desafiosService.findOne(id,false, user.corporacaoId);
   }
 
-  @Get(':id')
-  findOneWithDetails(@Param('id') id: string) {
-    return this.desafiosService.findOne(id, true)
+  @Get(':id/detalhes')
+  findOneWithDetails(@Param('id') id: string, @GetUser() user: any) {
+    return this.desafiosService.findOne(id, true, user.corporacaoId)
   }
 
   @Put(':id')

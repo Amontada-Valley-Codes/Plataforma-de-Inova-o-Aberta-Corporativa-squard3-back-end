@@ -3,8 +3,11 @@ import { DesafiosService } from './desafios.service';
 import { DesafiosController } from './desafios.controller';
 import { PrismaService } from '../prisma/prisma.service';
 
+
 @Module({
+  imports:[],
   controllers: [DesafiosController],
-  providers: [DesafiosService, PrismaService],
+  providers: [DesafiosService],
+  exports: [DesafiosService]
 })
 export class DesafiosModule {}
