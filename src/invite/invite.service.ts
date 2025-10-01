@@ -49,7 +49,6 @@ export class InviteService {
 </div>`,
             });
         } catch (err) {
-            console.log(err)
             throw new BadRequestException('Falha ao enviar e-mail')
         }
 
