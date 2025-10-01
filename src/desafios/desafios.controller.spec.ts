@@ -3,43 +3,11 @@ import { DesafiosController } from './desafios.controller';
 import { DesafiosService } from './desafios.service';
 import { CreateDesafioDto } from './dto/create-desafio.dto';
 import { UpdateDesafioDto } from './dto/update-desafio.dto';
+import { Funil, Opcao } from '@prisma/client';
 
 describe('DesafiosController', () => {
   let controller: DesafiosController;
-  let service: DesafiosService;
-
-  const mockDesafio = {
-    id: 'desafio-1',
-    nome: 'Desafio Teste',
-    tema: 'Tecnologia',
-    publicar: 'PUBLICO',
-    dataDeInicio: new Date('2025-01-01'),
-    dataDeFim: new Date('2025-12-31'),
-    corporacaoId: 'corp-1',
-    corporacao: { nome: 'Corp Teste' },
-  };
-
-  const mockCreateDto: CreateDesafioDto = {
-    nome: 'Desafio Teste',
-    tema: 'Tecnologia',
-    publicar: 'PUBLICO',
-    dataDeInicio: new Date('2025-01-01'),
-    dataDeFim: new Date('2025-12-31'),
-    corporacaoId: 'corp-1',
-  };
-
-  const mockUpdateDto: UpdateDesafioDto = {
-    nome: 'Desafio Atualizado',
-  };
-
-  const mockService = {
-    create: jest.fn(),
-    findAllByEnterprise: jest.fn(),
-    findAllPublics: jest.fn(),
-    findOne: jest.fn(),
-    update: jest.fn(),
-    remove: jest.fn(),
-  };
+  let service: jest.Mocked<DesafiosService>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -47,73 +15,161 @@ describe('DesafiosController', () => {
       providers: [
         {
           provide: DesafiosService,
-          useValue: mockService,
+          useValue: {
+            create: jest.fn(),
+            findAllByEnterprise: jest.fn(),
+            findAllPublics: jest.fn(),
+            findOne: jest.fn(),
+            update: jest.fn(),
+            remove: jest.fn(),
+          },
         },
       ],
     }).compile();
 
     controller = module.get<DesafiosController>(DesafiosController);
-    service = module.get<DesafiosService>(DesafiosService);
+    service = module.get(DesafiosService);
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
+  it('deve criar um desafio', async () => {
+    const dto: CreateDesafioDto = {
+      nome: 'Teste',
+      tema: 'Inovação',
+      dataDeInicio: new Date(),
+      dataDeFim: new Date(),
+      publicar: Opcao.PUBLICO,
+    } as any;
+
+    const user = { corporacaoId: 'corp123' };
+    const mockResult = { 
+      id: '1',
+      ...dto,
+      corporacaoId: 'corp123',
+      status: Funil.EXPERIMENTACAO,
+    };
+
+    service.create.mockResolvedValue(mockResult);
+
+    const result = await controller.create(dto, user);
+
+    expect(service.create).toHaveBeenCalledWith(dto, 'corp123');
+    expect(result).toEqual(mockResult);
   });
 
-  it('should create a desafio', async () => {
-    mockService.create.mockResolvedValue(mockDesafio);
+  it('deve listar desafios da corporação', async () => {
+    const user = { corporacaoId: 'corp123' };
+    const mockResult = [{
+      id: '1',
+      nome: 'Desafio 1',
+      dataDeInicio: new Date(),
+      dataDeFim: new Date(),
+      tema: 'Tema X',
+      publicar: Opcao.PUBLICO,
+      status: Funil.EXPERIMENTACAO,
+      corporacaoId: 'corp123',
+    }];
 
-    const result = await controller.create(mockCreateDto);
-    expect(result).toEqual(mockDesafio);
-    expect(mockService.create).toHaveBeenCalledWith(mockCreateDto);
+    service.findAllByEnterprise.mockResolvedValue(mockResult as any);
+
+    const result = await controller.findAllByEnterprise(user);
+
+    expect(service.findAllByEnterprise).toHaveBeenCalledWith('corp123');
+    expect(result).toEqual(mockResult);
   });
 
-  it('should get desafios by enterprise', async () => {
-    mockService.findAllByEnterprise.mockResolvedValue([mockDesafio]);
+  it('deve listar desafios públicos', async () => {
+    const mockResult = [{
+      id: '1',
+      nome: 'Publico',
+      dataDeInicio: new Date(),
+      dataDeFim: new Date(),
+      tema: 'Tema Público',
+      publicar: Opcao.PUBLICO,
+      status: Funil.EXPERIMENTACAO,
+      corporacaoId: 'corp123',
+      corporacao: { nomeLegal: 'Empresa X' },
+    }];
 
-    const result = await controller.findAllByEnterprise('corp-1');
-    expect(result).toEqual([mockDesafio]);
-    expect(mockService.findAllByEnterprise).toHaveBeenCalledWith('corp-1');
-  });
-
-  it('should get all public desafios', async () => {
-    mockService.findAllPublics.mockResolvedValue([mockDesafio]);
+    service.findAllPublics.mockResolvedValue(mockResult as any);
 
     const result = await controller.findAllPublics();
-    expect(result).toEqual([mockDesafio]);
-    expect(mockService.findAllPublics).toHaveBeenCalled();
+
+    expect(service.findAllPublics).toHaveBeenCalled();
+    expect(result).toEqual(mockResult);
   });
 
-  it('should get one desafio', async () => {
-    mockService.findOne.mockResolvedValue(mockDesafio);
+  it('deve buscar um desafio por id', async () => {
+    const user = { corporacaoId: 'corp123' };
+    const mockResult = {
+      id: '1',
+      nome: 'Detalhado',
+      dataDeInicio: new Date(),
+      dataDeFim: new Date(),
+      tema: 'Tema X',
+      publicar: Opcao.PUBLICO,
+      status: Funil.EXPERIMENTACAO,
+      corporacaoId: 'corp123',
+    };
 
-    const result = await controller.findOne('desafio-1');
-    expect(result).toEqual(mockDesafio);
-    expect(mockService.findOne).toHaveBeenCalledWith('desafio-1');
+    service.findOne.mockResolvedValue(mockResult as any);
+
+    const result = await controller.findOne('1', user);
+
+    expect(service.findOne).toHaveBeenCalledWith('1', false, 'corp123');
+    expect(result).toEqual(mockResult);
   });
 
-  it('should get one desafio with details', async () => {
-    mockService.findOne.mockResolvedValue(mockDesafio);
+  it('deve buscar um desafio com detalhes', async () => {
+    const user = { corporacaoId: 'corp123' };
+    const mockResult = {
+      id: '1',
+      nome: 'Com Detalhes',
+      dataDeInicio: new Date(),
+      dataDeFim: new Date(),
+      tema: 'Tema X',
+      publicar: Opcao.PUBLICO,
+      status: Funil.EXPERIMENTACAO,
+      corporacaoId: 'corp123',
+      corporacao: { nomeLegal: 'Empresa X' },
+    };
 
-    const result = await controller.findOneWithDetails('desafio-1');
-    expect(result).toEqual(mockDesafio);
-    expect(mockService.findOne).toHaveBeenCalledWith('desafio-1', true);
+    service.findOne.mockResolvedValue(mockResult as any);
+
+    const result = await controller.findOneWithDetails('1', user);
+
+    expect(service.findOne).toHaveBeenCalledWith('1', true, 'corp123');
+    expect(result).toEqual(mockResult);
   });
 
-  it('should update a desafio', async () => {
-    const updated = { ...mockDesafio, ...mockUpdateDto };
-    mockService.update.mockResolvedValue(updated);
+  it('deve atualizar um desafio', async () => {
+    const dto: UpdateDesafioDto = { nome: 'Atualizado' } as any;
+    const mockResult = {
+      id: '1',
+      nome: 'Atualizado',
+      dataDeInicio: new Date(),
+      dataDeFim: new Date(),
+      tema: 'Tema X',
+      publicar: Opcao.PUBLICO,
+      status: Funil.EXPERIMENTACAO,
+      corporacaoId: 'corp123',
+    };
 
-    const result = await controller.update('desafio-1', mockUpdateDto);
-    expect(result).toEqual(updated);
-    expect(mockService.update).toHaveBeenCalledWith('desafio-1', mockUpdateDto);
+    service.update.mockResolvedValue(mockResult as any);
+
+    const result = await controller.update('1', dto);
+
+    expect(service.update).toHaveBeenCalledWith('1', dto);
+    expect(result).toEqual(mockResult);
   });
 
-  it('should remove a desafio', async () => {
-    mockService.remove.mockResolvedValue(mockDesafio);
+  it('deve remover um desafio', async () => {
+    const mockResult = { id: '1' };
 
-    const result = await controller.remove('desafio-1');
-    expect(result).toEqual(mockDesafio);
-    expect(mockService.remove).toHaveBeenCalledWith('desafio-1');
+    service.remove.mockResolvedValue(mockResult as any);
+
+    const result = await controller.remove('1');
+
+    expect(service.remove).toHaveBeenCalledWith('1');
+    expect(result).toEqual(mockResult);
   });
 });

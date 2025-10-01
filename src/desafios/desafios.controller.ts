@@ -2,10 +2,10 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Put, UseGuards } fro
 import { DesafiosService } from './desafios.service';
 import { CreateDesafioDto } from './dto/create-desafio.dto';
 import { UpdateDesafioDto } from './dto/update-desafio.dto';
-import { GetUser } from 'src/decorators/user.decorator';
+import { GetUser } from '../decorators/user.decorator';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { jwtAuthGuard } from 'src/auth/jwt.guard';
-import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
+import { jwtAuthGuard } from '../auth/jwt.guard';
+import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('desafios')
