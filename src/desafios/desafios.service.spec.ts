@@ -1,10 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DesafiosService } from './desafios.service';
 import { NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service'; // 🔁 ajuste esse caminho se necessário
+import { PrismaService } from '../prisma/prisma.service'; 
 import { Opcao } from '@prisma/client';
 
-// DTOs direto no teste
 type CreateDesafioDto = {
   id?: string;
   nome: string;
@@ -55,7 +54,7 @@ describe('DesafiosService', () => {
       providers: [
         DesafiosService,
         {
-          provide: PrismaService, // ✅ fornecendo como classe, não como string
+          provide: PrismaService,
           useValue: prisma,
         },
       ],
@@ -153,3 +152,4 @@ describe('DesafiosService', () => {
     });
   });
 });
+ 
