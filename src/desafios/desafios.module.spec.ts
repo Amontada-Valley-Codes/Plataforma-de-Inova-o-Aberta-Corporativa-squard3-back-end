@@ -7,28 +7,34 @@ import { PrismaService } from '../prisma/prisma.service';
 describe('DesafiosModule', () => {
   let module: TestingModule;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     module = await Test.createTestingModule({
       imports: [DesafiosModule],
     }).compile();
   });
 
-  it('Deve compilar o módulo DesafiosModule', () => {
+  it('deve compilar o módulo', () => {
     expect(module).toBeDefined();
   });
 
-  it('Deve ter o DesafiosService registrado', () => {
+  it('deve ter DesafiosService registrado', () => {
     const service = module.get<DesafiosService>(DesafiosService);
-    expect(service).toBeDefined();
+    expect(service).toBeInstanceOf(DesafiosService);
   });
 
-  it('Deve ter o DesafiosController registrado', () => {
+  it('deve ter DesafiosController registrado', () => {
     const controller = module.get<DesafiosController>(DesafiosController);
-    expect(controller).toBeDefined();
+    expect(controller).toBeInstanceOf(DesafiosController);
   });
 
-  it('Deve ter o PrismaService registrado', () => {
+  it('deve ter PrismaService registrado', () => {
     const prisma = module.get<PrismaService>(PrismaService);
-    expect(prisma).toBeDefined();
+    expect(prisma).toBeDefined(); // garante que o provider existe
   });
+
+  it('deve ter PrismaService registrado', () => {
+    const prisma = module.get<PrismaService>(PrismaService);
+    expect(prisma).toBeDefined(); // cobre que o provider existe
+  });
+
 });

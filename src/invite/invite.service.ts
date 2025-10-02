@@ -36,7 +36,7 @@ export class InviteService {
     </div>
     <div style="padding: 20px; text-align: center;">
         <p style="font-size: 16px; color: #555;">Olá,</p>
-        <p style="font-size: 18px; color: #333;">Você foi convidado(a) para se juntar à plataforma da **${Corporacao?.nome}**.</p>
+        <p style="font-size: 18px; color: #333;">Você foi convidado(a) para se juntar à plataforma da **${Corporacao?.nomeLegal}**.</p>
         <p style="font-size: 16px; color: #555;">Use o link abaixo para criar sua conta e começar a explorar:</p>
         <a href="${inviteLink}" style="display: inline-block; padding: 12px 24px; margin: 20px 0; font-size: 18px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none;">
             Acessar a plataforma
@@ -49,7 +49,6 @@ export class InviteService {
 </div>`,
             });
         } catch (err) {
-            console.log(err)
             throw new BadRequestException('Falha ao enviar e-mail')
         }
 

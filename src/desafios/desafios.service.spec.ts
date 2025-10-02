@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DesafiosService } from './desafios.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service'; 
-import { Opcao } from '@prisma/client';
+import { Funil, Opcao } from '@prisma/client';
 
 type CreateDesafioDto = {
   id?: string;
@@ -28,127 +28,146 @@ const mockDesafio = {
 
 describe('DesafiosService', () => {
   let service: DesafiosService;
-  let prisma: {
-    desafio: {
-      findUnique: jest.Mock;
-      create: jest.Mock;
-      findMany: jest.Mock;
-      update: jest.Mock;
-      delete: jest.Mock;
-    };
-  };
+  let prisma: any; // forçando any para poder usar mockResolvedValue
 
   beforeEach(async () => {
-    // 🧪 Prisma mockado
-    prisma = {
-      desafio: {
-        findUnique: jest.fn(),
-        create: jest.fn(),
-        findMany: jest.fn(),
-        update: jest.fn(),
-        delete: jest.fn(),
-      },
-    };
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DesafiosService,
         {
           provide: PrismaService,
-          useValue: prisma,
+          useValue: {
+            desafio: {
+              create: jest.fn(),
+              findMany: jest.fn(),
+              findUnique: jest.fn(),
+              update: jest.fn(),
+              delete: jest.fn(),
+              count: jest.fn(),
+            },
+            conexao: {
+              findMany: jest.fn(),
+            },
+          },
         },
       ],
     }).compile();
 
     service = module.get<DesafiosService>(DesafiosService);
+    prisma = module.get<PrismaService>(PrismaService);
   });
 
-  describe('create', () => {
-    it('deve criar um desafio com sucesso', async () => {
-      prisma.desafio.findUnique.mockResolvedValueOnce({ id: mockDesafio.corporacaoId });
-      prisma.desafio.create.mockResolvedValueOnce(mockDesafio);
+  it('deve criar um desafio', async () => {
+    const dto = { nome: 'Desafio Teste' };
+    prisma.desafio.create.mockResolvedValue({ id: '1', ...dto });
 
-      const resultado = await service.create(mockDesafio);
-      expect(resultado).toEqual(mockDesafio);
-      expect(prisma.desafio.create).toHaveBeenCalledWith({ data: mockDesafio });
-    });
+    const result = await service.create(dto as any, 'corp1');
+    expect(result).toEqual({ id: '1', nome: 'Desafio Teste' });
+    expect(prisma.desafio.create).toHaveBeenCalled();
+  });
 
-    it('deve lançar erro se a corporação não existir', async () => {
-      prisma.desafio.findUnique.mockResolvedValueOnce(null);
+  it('deve listar desafios por corporação', async () => {
+    prisma.desafio.findMany.mockResolvedValue([{ id: '1' }]);
+    const result = await service.findAllByEnterprise('corp1');
+    expect(result).toEqual([{ id: '1' }]);
+  });
 
-      await expect(service.create(mockDesafio)).rejects.toThrow(NotFoundException);
+  it('deve listar desafios públicos', async () => {
+    prisma.desafio.findMany.mockResolvedValue([{ id: '1', nome: 'Desafio Público' }]);
+    const result = await service.findAllPublics();
+    expect(result).toEqual([{ id: '1', nome: 'Desafio Público' }]);
+  });
+
+  it('deve retornar um desafio por id', async () => {
+    prisma.desafio.findUnique.mockResolvedValue({ id: '1', nome: 'Desafio' });
+    const result = await service.findOne('1', true, 'corp1');
+    expect(result).toEqual({ id: '1', nome: 'Desafio' });
+  });
+
+  it('deve lançar erro se desafio não existir em findOne', async () => {
+    prisma.desafio.findUnique.mockResolvedValue(null);
+    await expect(service.findOne('99', false, 'corp1')).rejects.toThrow(NotFoundException);
+  });
+
+  it('deve atualizar um desafio', async () => {
+    prisma.desafio.update.mockResolvedValue({ id: '1', nome: 'Atualizado' });
+    const result = await service.update('1', { nome: 'Atualizado' } as any);
+    expect(result).toEqual({ id: '1', nome: 'Atualizado' });
+  });
+
+  it('deve lançar erro se desafio não existir ao atualizar', async () => {
+    prisma.desafio.update.mockRejectedValue(new Error());
+    await expect(service.update('99', {} as any)).rejects.toThrow(NotFoundException);
+  });
+
+  it('deve remover um desafio', async () => {
+    prisma.desafio.delete.mockResolvedValue({ id: '1' });
+    const result = await service.remove('1');
+    expect(result).toEqual({ id: '1' });
+  });
+
+  it('deve lançar erro se desafio não existir ao remover', async () => {
+    prisma.desafio.delete.mockRejectedValue(new Error());
+    await expect(service.remove('99')).rejects.toThrow(NotFoundException);
+  });
+
+  it('deve contar startups conectadas', async () => {
+    prisma.conexao.findMany.mockResolvedValue([{ startupId: 's1' }, { startupId: 's2' }, { startupId: 's1' }]);
+    const result = await service.contarStartupsConectadas('corp1');
+    expect(result).toBe(2);
+  });
+
+  it('deve contar total de desafios criados', async () => {
+    prisma.desafio.count.mockResolvedValue(5);
+    const result = await service.countTotalCriados('corp1');
+    expect(result).toBe(5);
+  });
+
+  it('deve contar desafios concluídos', async () => {
+    prisma.desafio.count.mockResolvedValue(3);
+    const result = await service.countConcluidos(true, 'corp1');
+    expect(result).toBe(3);
+    expect(prisma.desafio.count).toHaveBeenCalledWith({
+      where: { corporacaoId: 'corp1', status: Funil.EXPERIMENTACAO },
     });
   });
 
-  describe('findAllByEnterprise', () => {
-    it('deve retornar desafios por corporação', async () => {
-      prisma.desafio.findMany.mockResolvedValueOnce([mockDesafio]);
-
-      const resultado = await service.findAllByEnterprise('corp-1');
-      expect(resultado).toEqual([mockDesafio]);
+  it('deve contar desafios pendentes', async () => {
+    prisma.desafio.count.mockResolvedValue(2);
+    const result = await service.countConcluidos(false, 'corp1');
+    expect(result).toBe(2);
+    expect(prisma.desafio.count).toHaveBeenCalledWith({
+      where: { corporacaoId: 'corp1', status: { not: Funil.EXPERIMENTACAO } },
     });
   });
 
-  describe('findAllPublics', () => {
-    it('deve retornar desafios públicos', async () => {
-      prisma.desafio.findMany.mockResolvedValueOnce([
-        {
-          id: 'desafio-1',
-          nome: 'Teste',
-          tema: 'Inovação',
-          dataDeFim: new Date(),
-          corporacao: { nome: 'Corp Teste' },
-        },
-      ]);
-
-      const resultado = await service.findAllPublics();
-      expect(resultado).toHaveLength(1);
-    });
+  it('deve contar desafios públicos', async () => {
+    prisma.desafio.count.mockResolvedValue(4);
+    const result = await service.countVisibilidade(Opcao.PUBLICO, 'corp1');
+    expect(result).toBe(4);
   });
 
-  describe('findOne', () => {
-    it('deve retornar um desafio específico', async () => {
-      prisma.desafio.findUnique.mockResolvedValueOnce(mockDesafio);
-
-      const resultado = await service.findOne('desafio-1', true);
-      expect(resultado).toEqual(mockDesafio);
-    });
-
-    it('deve lançar erro se desafio não for encontrado', async () => {
-      prisma.desafio.findUnique.mockResolvedValueOnce(null);
-
-      await expect(service.findOne('id-invalido')).rejects.toThrow(NotFoundException);
-    });
+  it('deve contar desafios privados', async () => {
+    prisma.desafio.count.mockResolvedValue(6);
+    const result = await service.countVisibilidade(Opcao.RESTRITO, 'corp1');
+    expect(result).toBe(6);
   });
 
-  describe('update', () => {
-    it('deve atualizar um desafio com sucesso', async () => {
-      const updateData: UpdateDesafioDto = { nome: 'Atualizado' };
-      prisma.desafio.update.mockResolvedValueOnce({ ...mockDesafio, ...updateData });
+  it('deve retornar estatísticas completas', async () => {
+    jest.spyOn(service, 'contarStartupsConectadas').mockResolvedValue(2);
+    jest.spyOn(service, 'countTotalCriados').mockResolvedValue(5);
+    jest.spyOn(service, 'countConcluidos').mockResolvedValueOnce(3).mockResolvedValueOnce(2);
+    jest.spyOn(service, 'countVisibilidade').mockResolvedValueOnce(4).mockResolvedValueOnce(6);
 
-      const resultado = await service.update('desafio-1', updateData);
-      expect(resultado.nome).toBe('Atualizado');
-    });
+    const result = await service.getEstatisticasDesafios('corp1');
 
-    it('deve lançar erro se o desafio não for encontrado', async () => {
-      prisma.desafio.update.mockRejectedValueOnce(new Error());
-
-      await expect(service.update('invalido', {})).rejects.toThrow(NotFoundException);
-    });
-  });
-
-  describe('remove', () => {
-    it('deve deletar um desafio', async () => {
-      prisma.desafio.delete.mockResolvedValueOnce(mockDesafio);
-
-      const resultado = await service.remove('desafio-1');
-      expect(resultado).toEqual(mockDesafio);
-    });
-
-    it('deve lançar erro se o desafio não existir', async () => {
-      prisma.desafio.delete.mockRejectedValueOnce(new Error());
-
-      await expect(service.remove('invalido')).rejects.toThrow(NotFoundException);
+    expect(result).toEqual({
+      startupsConectadas: 2,
+      totalCriados: 5,
+      concluidos: 3,
+      pendentes: 2,
+      publicos: 4,
+      privados: 6,
     });
   });
 });

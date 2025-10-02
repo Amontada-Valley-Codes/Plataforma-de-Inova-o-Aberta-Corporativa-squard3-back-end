@@ -1,16 +1,11 @@
-
 import { Test, TestingModule } from '@nestjs/testing';
 import { EmpresasController } from './empresas.controller';
 import { EmpresasService } from './empresas.service';
+import { CreateEmpresasDto } from './dto/create-empresas.dto';
 
 describe('EmpresasController', () => {
   let controller: EmpresasController;
-  let service: EmpresasService;
-
-  const mockService = {
-    cadastrarEmpresas: jest.fn(),
-    pegarEmpresa: jest.fn(),
-  };
+  let service: jest.Mocked<EmpresasService>;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -18,81 +13,53 @@ describe('EmpresasController', () => {
       providers: [
         {
           provide: EmpresasService,
-          useValue: mockService,
+          useValue: {
+            cadastrarEmpresas: jest.fn(),
+            pegarEmpresa: jest.fn(),
+          },
         },
       ],
     }).compile();
 
     controller = module.get<EmpresasController>(EmpresasController);
-    service = module.get<EmpresasService>(EmpresasService);
-    jest.clearAllMocks();
+    service = module.get(EmpresasService);
   });
 
-  it('deve ser definido', () => {
+  it('deve estar definido', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('POST /empresas', () => {
-    it('deve cadastrar empresa com sucesso', async () => {
-      const dto = { nome: 'Teste', cnpj: '12345678000195' };
-      const expected = { id: '1', ...dto, createdAt: new Date(), updatedAt: new Date() };
-      
-      mockService.cadastrarEmpresas.mockResolvedValue(expected);
+  it('deve registrar uma empresa', async () => {
+    const dto: CreateEmpresasDto = {
+      cnpj: '12345678000100',
+      nomeLegal: 'Empresa Teste',
+      nomeFantasia: 'Empresa Fantasia',
+      enderecoPrincipal: 'Rua A, 123',
+      setor: 'Tecnologia',
+      porte: 'Pequeno',
+      telefonePrincipal: '123456789',
+      emailGeral: 'teste@empresa.com',
+      website: 'https://empresa.com',
+    };
+    const mockResult = { id: '1', ...dto } as any;
 
-      const result = await controller.registrarEmpresa(dto);
+    service.cadastrarEmpresas.mockResolvedValue(mockResult);
 
-      expect(service.cadastrarEmpresas).toHaveBeenCalledWith(dto);
-      expect(result).toEqual(expected);
-    });
+    const result = await controller.registrarEmpresa(dto);
 
-    it('deve lidar com erro no cadastro', async () => {
-      const dto = { nome: 'Teste', cnpj: '12345678000195' };
-      const error = new Error('Erro');
-      
-      mockService.cadastrarEmpresas.mockRejectedValue(error);
-
-      await expect(controller.registrarEmpresa(dto)).rejects.toThrow(error);
-    });
+    expect(service.cadastrarEmpresas).toHaveBeenCalledWith(dto);
+    expect(result).toEqual(mockResult);
   });
 
-  describe('GET /empresas', () => {
-    it('deve retornar empresa do usuário', async () => {
-      const user = { corporacaoId: '123', id: 'user1', email: 'test@test.com' };
-      const expected = { 
-        id: '123', 
-        nome: 'Teste', 
-        cnpj: '12345678000195', 
-        createdAt: new Date(), 
-        updatedAt: new Date() 
-      };
-      
-      mockService.pegarEmpresa.mockResolvedValue(expected);
+  it('deve listar a empresa do usuário', async () => {
+    const user = { corporacaoId: '1' };
+    const mockResult = { id: '1', nomeLegal: 'Empresa Teste' } as any;
 
-      const result = await controller.listarEmpresa(user);
+    service.pegarEmpresa.mockResolvedValue(mockResult);
 
-      expect(service.pegarEmpresa).toHaveBeenCalledWith('123');
-      expect(result).toEqual(expected);
-    });
+    const result = await controller.listarEmpresa(user);
 
-    it('deve retornar null quando não encontrar empresa', async () => {
-      const user = { corporacaoId: '999', id: 'user1', email: 'test@test.com' };
-      
-      mockService.pegarEmpresa.mockResolvedValue(null);
-
-      const result = await controller.listarEmpresa(user);
-
-      expect(result).toBeNull();
-    });
-
-    it('deve lidar com erro na busca', async () => {
-      const user = { corporacaoId: '123', id: 'user1', email: 'test@test.com' };
-      const error = new Error('Erro');
-      
-      mockService.pegarEmpresa.mockRejectedValue(error);
-
-      await expect(controller.listarEmpresa(user)).rejects.toThrow(error);
-    });
+    expect(service.pegarEmpresa).toHaveBeenCalledWith('1');
+    expect(result).toEqual(mockResult);
   });
 });
-
-

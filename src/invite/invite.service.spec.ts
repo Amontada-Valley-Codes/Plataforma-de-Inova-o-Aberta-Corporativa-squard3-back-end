@@ -1,48 +1,44 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { InviteService } from './invite.service';
-import { MailerService } from '@nestjs-modules/mailer';
 import { EmpresasService } from '../empresas/empresas.service';
-import { BadRequestException } from '@nestjs/common';
+import { MailerService } from '@nestjs-modules/mailer';
 import { Role } from '@prisma/client';
+import { BadRequestException } from '@nestjs/common';
 
+// Mock manual do JWT
 jest.mock('jsonwebtoken', () => ({
     sign: jest.fn(() => 'fake-jwt-token'),
 }));
+import * as jwt from 'jsonwebtoken';
 
 describe('InviteService', () => {
     let service: InviteService;
-    let mailerService: { sendMail: jest.Mock };
-    let empresasService: { pegarEmpresa: jest.Mock };
+    let empresasService: jest.Mocked<EmpresasService>;
+    let mailerService: jest.Mocked<MailerService>;
 
-    const OLD_ENV = process.env;
+    beforeAll(() => {
+        process.env.FRONT_END_URL = 'frontend.com';
+        process.env.SECRET_KEY = 'fake-secret';
+    });
 
     beforeEach(async () => {
-        process.env = { ...OLD_ENV };
-        process.env.SECRET_KEY = 'super-secret';
-        process.env.FRONT_END_URL = 'frontend.com';
-
-        mailerService = { sendMail: jest.fn().mockResolvedValue(true) };
-        empresasService = { pegarEmpresa: jest.fn().mockResolvedValue({ nome: 'CorpX' }) };
-
-        jest.spyOn(console, 'log').mockImplementation(() => { });
-
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 InviteService,
-                { provide: MailerService, useValue: mailerService },
-                { provide: EmpresasService, useValue: empresasService },
+                { provide: EmpresasService, useValue: { pegarEmpresa: jest.fn() } },
+                { provide: MailerService, useValue: { sendMail: jest.fn() } },
             ],
         }).compile();
 
         service = module.get<InviteService>(InviteService);
-    });
-
-    afterEach(() => {
-        jest.clearAllMocks();
-        process.env = OLD_ENV;
+        empresasService = module.get(EmpresasService);
+        mailerService = module.get(MailerService);
     });
 
     it('deve gerar invite link e enviar email (caminho feliz)', async () => {
+        empresasService.pegarEmpresa.mockResolvedValue({ id: 'corp123', nomeLegal: 'CorpX' } as any);
+        mailerService.sendMail.mockResolvedValue(true as any);
+
         const result = await service.generateInvite('user@test.com', Role.ADMIN, 'corp123');
 
         expect(empresasService.pegarEmpresa).toHaveBeenCalledWith('corp123');
@@ -54,35 +50,39 @@ describe('InviteService', () => {
                 html: expect.stringContaining('CorpX'),
             }),
         );
+        expect(result).toEqual({ inviteLink: 'https://frontend.com/register?token=fake-jwt-token' });
+    });
+
+    it('deve lidar com empresa não existente sem lançar erro', async () => {
+        empresasService.pegarEmpresa.mockResolvedValue(null as any);
+
+        const result = await service.generateInvite('user@test.com', Role.ADMIN, 'corp123');
+
+        // Ainda retorna o inviteLink mesmo sem empresa
         expect(result).toEqual({
             inviteLink: 'https://frontend.com/register?token=fake-jwt-token',
         });
     });
 
+    it('deve lançar erro se envio de email falhar', async () => {
+        empresasService.pegarEmpresa.mockResolvedValue({ id: 'corp123', nomeLegal: 'CorpX' } as any);
+        mailerService.sendMail.mockRejectedValue(new Error('Falha no envio'));
+
+        await expect(service.generateInvite('user@test.com', Role.ADMIN, 'corp123')).rejects.toThrow(
+            BadRequestException,
+        );
+    });
     it('deve lançar erro se SECRET_KEY não estiver definida', async () => {
+        // Remove a variável de ambiente temporariamente
+        const originalSecret = process.env.SECRET_KEY;
         delete process.env.SECRET_KEY;
 
         await expect(
-            service.generateInvite('user@test.com', Role.ADMIN, 'corp123'),
+            service.generateInvite('user@test.com', Role.ADMIN, 'corp123')
         ).rejects.toThrow('SECRET_KEY não está definida');
-    })
 
-    it('deve lançar BadRequestException se falhar ao enviar e-mail', async () => {
-        mailerService.sendMail.mockRejectedValue(new Error('falha smtp'));
-
-        await expect(
-            service.generateInvite('user@test.com', Role.ADMIN, 'corp123'),
-        ).rejects.toThrow(BadRequestException);
-
-        expect(mailerService.sendMail).toHaveBeenCalled();
+        // Restaura a variável para os outros testes
+        process.env.SECRET_KEY = originalSecret;
     });
 
-    it('deve lançar erro se SECRET_KEY não estiver definida', async () => {
-        process.env.SECRET_KEY = undefined as any;
-        process.env.FRONT_END_URL = 'frontend.com';
-
-        await expect(
-            service.generateInvite('user@test.com', Role.ADMIN, 'corp123'),
-        ).rejects.toThrow('SECRET_KEY não está definida');
-    });
 });
