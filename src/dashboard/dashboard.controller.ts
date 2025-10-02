@@ -12,9 +12,8 @@ export class DashboardController {
     async getDashboardMetrics(@GetUser() user: any) {
         const estatisticas = await this.desafiosService.getEstatisticasDesafios(user.corporacaoId);
         const empresa = await this.empresasService.pegarEmpresa(user.corporacaoId)
-        return
-        {
-            desafios: estatisticas
+        return {
+            desafios: estatisticas,
             empresa: empresa
         }
     }
