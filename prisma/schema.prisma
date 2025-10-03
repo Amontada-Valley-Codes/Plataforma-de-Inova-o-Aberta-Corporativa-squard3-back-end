@@ -36,6 +36,12 @@ model Desafio {
   status Funil @default(GERACAO)
   
   conexoes Conexao[]
+
+  comments Comment[]
+
+  votes Vote[]
+
+  evaluations Evaluation[]
 }
 
 enum Opcao {
@@ -93,7 +99,6 @@ model Corporacao {
   // relacionamento 1:N com desafio
   desafios Desafio[]
 
-  // relacionamento 1:N com usuario
   usuarios Usuario[]
 }
 
@@ -104,9 +109,14 @@ model Usuario {
   password String
   role Role @default(COMUM)
 
-  // relacionamento N:1 com corporação
   corporacaoId String?
   corporacao Corporacao? @relation(fields: [corporacaoId], references: [id])
+
+  comments Comment[]
+
+  votes Vote[]
+
+  evaluations Evaluation[]
 }
 
 enum Role {
@@ -137,3 +147,41 @@ enum ConexaoStatus {
   REJEITADA
 }
 
+model Comment {
+  id String @id @default(uuid())
+  content String
+  createdAt DateTime @default(now())
+
+  userId String
+  user Usuario @relation(fields: [userId], references: [id])
+  
+  challengeId String
+  challenge Desafio @relation(fields: [challengeId], references: [id])
+
+}
+
+model Vote {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId String
+  user Usuario @relation(fields: [userId], references: [id])
+
+  challengeId String
+  challenge Desafio @relation(fields: [challengeId], references: [id])
+
+  @@unique([userId, challengeId])
+}
+
+model Evaluation {
+  id String @id @default(uuid())
+  criteria Json // pode armazenar checklist em formato flexível
+  score Int?
+  feedback String?
+  
+  challengeId String
+  challenge Desafio @relation(fields: [challengeId], references: [id])
+
+  evaluatorId String
+  evaluator Usuario @relation(fields: [evaluatorId], references: [id])
+}

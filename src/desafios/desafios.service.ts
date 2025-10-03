@@ -25,6 +25,22 @@ export class DesafiosService {
     })
   }
 
+  async findByFunnel() {
+    const desafios = await this.prisma.desafio.findMany({
+      include: {
+        _count: {
+          select: { comments: true, votes: true }
+        }
+      }
+    })
+
+    return desafios.reduce((acc, desafio) => {
+      if (!acc[desafio.status]) acc[desafio.status] = []
+      acc[desafio.status].push(desafio)
+      return acc
+    }, {})
+  }
+
   async findAllPublics() {
     return this.prisma.desafio.findMany({
       where: { publicar: Opcao.PUBLICO },

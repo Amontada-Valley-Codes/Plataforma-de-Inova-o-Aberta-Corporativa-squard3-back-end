@@ -9,6 +9,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StartupsModule } from './startups/startups.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { UserModule } from './user/user.module';
+import { CommentsModule } from './comments/comments.module';
 
 @Module({
   imports: [
@@ -32,7 +33,7 @@ import { UserModule } from './user/user.module';
         },
       }),
       inject: [ConfigService],
-    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DashboardModule, UserModule, DesafiosModule],
+    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DashboardModule, UserModule, DesafiosModule, CommentsModule],
   controllers: [],
   providers: [],
 })
