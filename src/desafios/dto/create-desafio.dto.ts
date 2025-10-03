@@ -1,5 +1,5 @@
 import { Opcao } from "@prisma/client";
-import { IsDateString, IsEnum, IsNotEmpty, IsString, IsUUID } from "class-validator";
+import { IsDateString, IsEnum, IsNotEmpty, IsString } from "class-validator";
 
 export class CreateDesafioDto {
     @IsString()
