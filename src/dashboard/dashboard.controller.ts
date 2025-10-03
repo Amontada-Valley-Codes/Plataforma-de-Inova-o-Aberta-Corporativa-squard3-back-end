@@ -1,4 +1,20 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
+import { ApiOperation } from '@nestjs/swagger';
+import { GetUser } from '../decorators/user.decorator';
+import { DesafiosService } from '../desafios/desafios.service';
+import { EmpresasService } from '../empresas/empresas.service';
 
 @Controller('dashboard')
-export class DashboardController {}
+export class DashboardController {
+    constructor(private readonly desafiosService: DesafiosService , private readonly empresasService:EmpresasService) { }
+
+    @Get()
+    async getDashboardMetrics(@GetUser() user: any) {
+        const estatisticas = await this.desafiosService.getEstatisticasDesafios(user.corporacaoId);
+        const empresa = await this.empresasService.pegarEmpresa(user.corporacaoId)
+        return {
+            desafios: estatisticas,
+            empresa: empresa
+        }
+    }
+}
