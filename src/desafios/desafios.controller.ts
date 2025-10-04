@@ -1,11 +1,13 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards, Query, BadRequestException, NotFoundException, Patch, HttpCode } from '@nestjs/common';
 import { DesafiosService } from './desafios.service';
 import { CreateDesafioDto } from './dto/create-desafio.dto';
 import { UpdateDesafioDto } from './dto/update-desafio.dto';
 import { GetUser } from 'src/decorators/user.decorator';
-import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
 import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
+import { PaginatedQueryDto, UpdateStatusDto } from './dto/pagined-desafio.dto';
+import { Funil } from '@prisma/client';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('desafios')
@@ -34,8 +36,76 @@ export class DesafiosController {
   }
 
   @Get('kanban')
-  findByFunnel() {
-    return this.desafiosService.findByFunnel()
+  findByFunnel(@GetUser() user: any) {
+    return this.desafiosService.findByFunnel(user.corporacaoId)
+  }
+@Get('quadro')
+  @ApiOperation({ summary: 'Obter o quadro  completo' })
+  @ApiOkResponse({ description: 'Quadro  retornado com sucesso.' })
+  getBoard(@Query() query: PaginatedQueryDto, @GetUser() user: any) {
+    return this.desafiosService.getBoard(user.corporacaoId,query.limit);
+  }
+  @Get('coluna/:status')
+  @ApiOperation({ summary: 'Obter desafios por status (coluna) com paginação' })
+  @ApiParam({ 
+    name: 'status', 
+    enum: Funil, 
+    description: 'O status do Funil (coluna) a ser consultado.', 
+    example: Funil.GERACAO 
+  })
+  @ApiOkResponse({ description: 'Lista paginada de desafios da coluna retornada com sucesso.' })
+  getDesafiosByStatus(
+    @GetUser() user: any,
+    @Param('status') status: Funil,
+    @Query() query: PaginatedQueryDto,
+  ) {
+    if (!Object.values(Funil).includes(status)) {
+      throw new BadRequestException('Status de Funil inválido.');
+    }
+
+    return this.desafiosService.getPaginatedColumn(
+      user.corporacaoId,
+      status,
+      query.limit,
+      query.offset,
+    );
+  }
+
+  @Patch(':id')
+  @HttpCode(200) 
+  @ApiOperation({ summary: 'Atualizar o status (coluna) de um desafio' })
+  @ApiParam({ 
+    name: 'id', 
+    description: 'ID do desafio a ser atualizado.', 
+    type: String, 
+    example: 'uuid-do-desafio-123' 
+  })
+  @ApiBody({
+  schema: {
+    type: 'object',
+    properties: {
+      status: { 
+        type: 'string', 
+        enum: Object.values(Funil),
+        example: Funil.PRE_TRIAGEM,
+        description: 'Novo status do Funil para o desafio.'
+      },
+    },
+    required: ['status'], // O campo 'status' é obrigatório
+  },
+})
+  @ApiOkResponse({ description: 'Status do desafio atualizado com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
+  updateDesafioStatus(
+    @GetUser() user: any,
+    @Param('id') id: string,
+    @Body() updateStatusDto: UpdateStatusDto,
+  ) {
+    try {
+      return this.desafiosService.updateStatus(user.corporacaoId,id, updateStatusDto.status);
+    } catch (error) {
+      throw new NotFoundException(error.message);
+    }
   }
 
   @Get('publicos')

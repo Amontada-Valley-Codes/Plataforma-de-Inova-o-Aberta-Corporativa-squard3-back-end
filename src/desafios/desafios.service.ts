@@ -25,8 +25,9 @@ export class DesafiosService {
     })
   }
 
-  async findByFunnel() {
+  async findByFunnel(corporacaoId: string) {
     const desafios = await this.prisma.desafio.findMany({
+      where: { corporacaoId },
       include: {
         _count: {
           select: { comments: true, votes: true }
@@ -40,7 +41,79 @@ export class DesafiosService {
       return acc
     }, {})
   }
+  async getBoard(corporacaoId: string, limit?: number): Promise<Record<Funil, Desafio[]>> {
 
+    // Objeto para armazenar o resultado final
+    const funilStatus = Object.values(Funil);
+
+    // Inicialize o objeto usando reduce para garantir TODAS as chaves
+    const finalBoard: Record<Funil, Desafio[]> = funilStatus.reduce((acc, status) => {
+      // Inicializa cada chave do Funil com um array vazio
+      acc[status] = [];
+      return acc;
+    }, {} as Record<Funil, Desafio[]>);
+
+    const takeValue = limit ? Number(limit) : undefined;
+
+    // 🚨 A MUDANÇA: Itera sobre cada Funil e faz uma consulta por coluna.
+    const promises = funilStatus.map(async (status) => {
+
+      // 1. Defina as opções básicas (orderBy e where)
+      const queryOptions: any = {
+        where: { status: status, corporacaoId: corporacaoId, },
+        orderBy: { dataDeInicio: 'asc' },
+      };
+
+      // 2. Adicione 'take' APENAS se houver um limite
+      if (takeValue !== undefined) {
+        // 🚨 CORREÇÃO 2: Atribua o número diretamente.
+        queryOptions.take = takeValue;
+      }
+      // 3. Consulta ao Prisma
+      const desafios = await this.prisma.desafio.findMany(queryOptions);
+
+      finalBoard[status] = desafios;
+    });
+    // Aguarda todas as 5 consultas terminarem
+    await Promise.all(promises);
+
+    // Retorna o objeto final (que já tem todas as 5 chaves e seus arrays)
+    return finalBoard;
+  }
+
+  async getPaginatedColumn(
+    corporacaoId: string,
+    status: Funil,
+    limit: number = 10, // Default para o tamanho da sua página
+    offset: number = 0, // Padrão é começar do item 0
+  ): Promise<Desafio[]> {
+
+    // 1. Configurar as opções de busca
+    const takeValue = Number(limit);
+    const skipValue = Number(offset);
+
+    // 2. Consulta ao Prisma (Usando skip e take)
+    const desafios = await this.prisma.desafio.findMany({
+      where: {
+        status: status,
+        corporacaoId: corporacaoId,
+      },
+      orderBy: { dataDeInicio: 'asc' },
+      take: takeValue, // Quantos itens
+      skip: skipValue, // Pular X itens (o offset)
+    });
+    return desafios;
+  }
+
+
+  async updateStatus(corporacaoId: string, id: string, newStatus: Funil): Promise<Desafio> {
+    const desafioAtualizado = await this.prisma.desafio.update({
+      where: { id, corporacaoId },
+      data: { status: newStatus },
+    })
+
+    return desafioAtualizado;
+  }
   async findAllPublics() {
     return this.prisma.desafio.findMany({
       where: { publicar: Opcao.PUBLICO },
@@ -159,13 +232,13 @@ export class DesafiosService {
   }
 
   async getEstatisticasDesafios(corporacaoId: string) {
-    const [startupsConectadas,totalCriados, concluidos, pendentes, publicos, privados] = await Promise.all([
+    const [startupsConectadas, totalCriados, concluidos, pendentes, publicos, privados] = await Promise.all([
       this.contarStartupsConectadas(corporacaoId),
       this.countTotalCriados(corporacaoId),
-      this.countConcluidos(true,corporacaoId),
-      this.countConcluidos(false,corporacaoId),
-      this.countVisibilidade(Opcao.PUBLICO,corporacaoId),
-      this.countVisibilidade(Opcao.RESTRITO,corporacaoId),
+      this.countConcluidos(true, corporacaoId),
+      this.countConcluidos(false, corporacaoId),
+      this.countVisibilidade(Opcao.PUBLICO, corporacaoId),
+      this.countVisibilidade(Opcao.RESTRITO, corporacaoId),
     ]);
 
     return {
