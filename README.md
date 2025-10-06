@@ -32,11 +32,7 @@ cd plataforma-inovacao
 npm install
 ```
 
-### 3. Subir containers do banco (Postgres)  
-```bash
-npm run docker:up
-```
-### 4. Configuração .env 
+### 3. Configuração .env 
 
 Crie um arquivo `.env` baseado no `.env.example`  
 
@@ -44,13 +40,18 @@ Crie um arquivo `.env` baseado no `.env.example`
 cp .env.example .env
 ```
 
+### 4. Subir containers do banco (Postgres)  
+```bash
+npm run docker:up
+```
 
-### 4. Criar tabelas no Banco de Dados  
+
+### 5. Criar tabelas no Banco de Dados  
 ```bash
 npm run prisma:init
 ```
 
-### 5. Iniciar o servidor  
+### 6. Iniciar o servidor  
 ```bash
 npm run start:dev
 ```
