@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt'
@@ -44,6 +44,15 @@ export class AuthService {
     }
 
     async registerUser(userData: RegisterUserDto) {
+
+        const corporacaoExists = await this.prisma.corporacao.findUnique({
+        where: { id: userData.corporacaoId },
+    });
+
+    if (!corporacaoExists) {
+        // Lança uma exceção controlada (404 Not Found ou 400 Bad Request)
+        throw new NotFoundException(`A corporação com ID ${userData.corporacaoId} não foi encontrada.`);
+    }
         const userExists = await this.prisma.usuario.findUnique({
             where: {email: userData.email}
         })

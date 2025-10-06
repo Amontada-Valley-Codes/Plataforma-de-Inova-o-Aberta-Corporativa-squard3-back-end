@@ -4,9 +4,10 @@ import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse } from '@nestjs/swagg
 import { CreateUserInviteDto } from './dto/invite.dto';
 import { GetUser } from '../decorators/user.decorator';
 import { jwtAuthGuard } from '../auth/jwt.guard';
+import { InviteRoleGuard } from 'src/auth/guards/invite.guard';
 
 @ApiBearerAuth()
-@UseGuards(jwtAuthGuard)
+@UseGuards(jwtAuthGuard,InviteRoleGuard)
 @Controller('invite')
 export class InviteController {
     constructor(private readonly inviteService: InviteService) { }
