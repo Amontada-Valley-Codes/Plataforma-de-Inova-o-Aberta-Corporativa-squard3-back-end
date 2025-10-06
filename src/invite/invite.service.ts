@@ -21,8 +21,8 @@ export class InviteService {
             { expiresIn: '15m' },
         );
 
-        const inviteLink = `https://${FRONT_END_URL}/register?token=${token}`;
-        const Corporacao = await this.empresa.pegarEmpresa(corporacaoId)
+        const inviteLink = `${FRONT_END_URL || "http://localhost:3000"}/register?token=${token}`;
+        const Corporacao = corporacaoId ? await this.empresa.pegarEmpresa(corporacaoId) : null
 
         try {
             await this.mailerService.sendMail({
@@ -36,7 +36,7 @@ export class InviteService {
     </div>
     <div style="padding: 20px; text-align: center;">
         <p style="font-size: 16px; color: #555;">Olá,</p>
-        <p style="font-size: 18px; color: #333;">Você foi convidado(a) para se juntar à plataforma da **${Corporacao?.nomeLegal}**.</p>
+        <p style="font-size: 18px; color: #333;">Você foi convidado(a) para se juntar à plataforma da <b>TOPIC</b> ${Corporacao ? `pela a ${Corporacao?.nomeLegal}` : ""}.</p>
         <p style="font-size: 16px; color: #555;">Use o link abaixo para criar sua conta e começar a explorar:</p>
         <a href="${inviteLink}" style="display: inline-block; padding: 12px 24px; margin: 20px 0; font-size: 18px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none;">
             Acessar a plataforma
