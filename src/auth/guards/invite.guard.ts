@@ -19,6 +19,8 @@ export class InviteRoleGuard implements CanActivate {
             [Role.GESTOR]: [Role.COMUM, Role.AVALIADOR],
             [Role.AVALIADOR]: [], // Não pode convidar ninguém
             [Role.COMUM]: [], // Não pode convidar ninguém
+            [Role.MEMBRO_STARTUP]: [], // Não pode convidar ninguém
+            
         };
 
         // 3. Verifica se o papel convidado está na lista de permissões do papel logado

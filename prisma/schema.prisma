@@ -31,7 +31,7 @@ model Desafio {
 
   // relacionamento N:1 com corporação
   corporacaoId String
-  corporacao Corporacao @relation(fields: [corporacaoId], references: [id])
+  corporacao Corporacao @relation(fields: [corporacaoId], references: [id]) 
 
   status Funil @default(GERACAO)
   
@@ -52,6 +52,7 @@ enum Opcao {
 model Startup {
   id String @id @default(uuid())
   nome String
+  emailDeContato String? @unique
   cnpj String @db.VarChar(18) @unique
   segmentoDeAtuacao String
   problemasQueResolve String
@@ -64,6 +65,8 @@ model Startup {
 
   
   conexoes Conexao[]
+
+  usuarios Usuario[]
 }
 
 enum Estagio {
@@ -111,6 +114,9 @@ model Usuario {
 
   corporacaoId String?
   corporacao Corporacao? @relation(fields: [corporacaoId], references: [id])
+  
+  startupId String?
+  startup Startup? @relation(fields: [startupId], references: [id])
 
   comments Comment[]
 
@@ -124,6 +130,7 @@ enum Role {
   AVALIADOR
   GESTOR
   ADMIN
+  MEMBRO_STARTUP
 }
 
 model Conexao {
