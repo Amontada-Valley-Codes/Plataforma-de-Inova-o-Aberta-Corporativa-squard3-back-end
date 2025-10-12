@@ -25,8 +25,8 @@ describe('UserGuard', () => {
     } as unknown as ExecutionContext;
   }
 
-  it('deve permitir acesso se o usuário tiver o role COMUM', () => {
-    const contexto = criarContextoSimulado('COMUM');
+  it('deve permitir acesso se o usuário tiver o role COMMON', () => {
+    const contexto = criarContextoSimulado('COMMON');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(true);
   });

@@ -25,8 +25,8 @@ describe('UserGuard', () => {
     } as unknown as ExecutionContext;
   }
 
-  it('deve permitir acesso se o gestor tiver role GESTOR', () => {
-    const contexto = criarContextoSimulado('GESTOR');
+  it('deve permitir acesso se o gestor tiver role MANAGER', () => {
+    const contexto = criarContextoSimulado('MANAGER');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(true);
   });

@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { Role } from "@prisma/client";
+import { UserRole } from "@prisma/client";
 import { IsEmail, IsEnum, IsNotEmpty, IsString} from "class-validator";
 
 export class CreateUserInviteDto {
@@ -8,8 +8,8 @@ export class CreateUserInviteDto {
     @IsNotEmpty({message: "O email é obrigatório"})
     email: string
     
-    @ApiProperty({example: Role.COMUM, description: "Cargo do usuário"})
-    @IsEnum(Role)
+    @ApiProperty({example: UserRole.COMMON, description: "Cargo do usuário", enum: UserRole})
+    @IsEnum(UserRole)
     @IsNotEmpty({message: "o cargo é obrigatório"})
-    role: Role
+    role: UserRole
 }

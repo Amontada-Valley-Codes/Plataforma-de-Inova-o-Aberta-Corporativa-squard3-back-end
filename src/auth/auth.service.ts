@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt'
 import { LoginDto } from './dto/login.dto';
-import { Role } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 import { RegisterUserDto } from './dto/register.dto';
 import { JwtPayload } from 'jsonwebtoken';
 
@@ -13,7 +13,7 @@ export class AuthService {
     constructor(private jwt: JwtService, private prisma: PrismaService){}
 
     async validateUser(email: string, password: string) {
-        const user = await this.prisma.usuario.findUnique({where: {email}})
+        const user = await this.prisma.user.findUnique({where: {email}})
 
         if(!user) throw new UnauthorizedException("Credenciais Inválidas!")
         if(!user.password) throw new UnauthorizedException("Usuário não possui senha definida")
@@ -34,7 +34,7 @@ export class AuthService {
             userId: user.id,
             email: user.email,
             role: user.role,
-            corporacaoId: user.corporacaoId
+           corporationId: user.corporationId
         }
 
         return {
@@ -45,15 +45,15 @@ export class AuthService {
 
     async registerUser(userData: RegisterUserDto) {
 
-        const corporacaoExists = await this.prisma.corporacao.findUnique({
-        where: { id: userData.corporacaoId },
+        const corporationExists = await this.prisma.corporation.findUnique({
+        where: { id: userData.corporationId },
     });
 
-    if (!corporacaoExists) {
+    if (!corporationExists) {
         // Lança uma exceção controlada (404 Not Found ou 400 Bad Request)
-        throw new NotFoundException(`A corporação com ID ${userData.corporacaoId} não foi encontrada.`);
+        throw new NotFoundException(`A corporação com ID ${userData.corporationId} não foi encontrada.`);
     }
-        const userExists = await this.prisma.usuario.findUnique({
+        const userExists = await this.prisma.user.findUnique({
             where: {email: userData.email}
         })
 
@@ -62,17 +62,17 @@ export class AuthService {
         }
 
         const hashedPassword = await bcrypt.hash(userData.password, 10)
-        const newUser = await this.prisma.usuario.create({
+        const newUser = await this.prisma.user.create({
             data: {
-                nome: userData.nome,
+                name: userData.name,
                 email: userData.email,
                 password: hashedPassword,
-                corporacaoId: userData.corporacaoId,
+                corporationId: userData.corporationId,
                 role: userData.role
             },
             select: {
                 id: true,
-                nome: true,
+                name: true,
                 email: true,
                 role: true
             }

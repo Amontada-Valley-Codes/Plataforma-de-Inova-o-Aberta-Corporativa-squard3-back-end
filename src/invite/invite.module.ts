@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { InviteService } from './invite.service';
 import { InviteController } from './invite.controller';
-import { EmpresasModule } from '../empresas/empresas.module';
+import { EnterpriseModule } from 'src/enterprise/enterprise.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 @Module({
-  imports:[EmpresasModule],
+  imports:[EnterpriseModule],
   providers: [InviteService],
   controllers: [InviteController]
 })

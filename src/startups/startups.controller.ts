@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { StartupsService } from './startups.service';
 import { ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
-import { Estagio } from '@prisma/client';
+import { MaturityStage } from '@prisma/client';
 
 @Controller('startups')
 export class StartupsController {
@@ -9,17 +9,17 @@ export class StartupsController {
 
   @Get()
   @ApiOperation({ summary: 'Lista todas as startups com filtros opcionais' })
-  @ApiQuery({ description: 'Filtra startups por tecnologia', name: 'tecnologia', required: false })
-  @ApiQuery({ description: 'Filtra startups por setor', name: 'setor', required: false })
-  @ApiQuery({ description: 'Filtra startups por problema', name: 'problema', required: false })
-  @ApiQuery({ description: 'Filtra startups por estagio de maturidade', name: 'estagio', enum:Estagio, required: false })
+  @ApiQuery({ description: 'Filtra startups por tecnologia', name: 'technologies', required: false })
+  @ApiQuery({ description: 'Filtra startups por setor', name: 'sector', required: false })
+  @ApiQuery({ description: 'Filtra startups por problema', name: 'problemsSolved', required: false })
+  @ApiQuery({ description: 'Filtra startups por estagio de maturidade', name: 'MaturityStage', enum:MaturityStage, required: false })
   async findAll(
-    @Query('tecnologia') tecnologia?: string,
-    @Query('setor') setor?: string,
-    @Query('problema') problema?: string,
-    @Query('estagio') estagio?: Estagio,
+    @Query('technologies') technologies?: string,
+    @Query('sector') sector?: string,
+    @Query('problemsSolved') problemsSolved?: string,
+    @Query('MaturityStage') MaturityStage?: MaturityStage,
   ) {
-    return this.startupsService.findAll({ tecnologia, setor, problema, estagio });
+    return this.startupsService.findAll({ technologies, sector, problemsSolved, MaturityStage });
   }
 
   @Get(':name')

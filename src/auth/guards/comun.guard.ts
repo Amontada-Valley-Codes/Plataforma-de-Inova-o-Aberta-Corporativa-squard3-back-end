@@ -6,6 +6,6 @@ export class UserGuard implements CanActivate {
     canActivate(context: ExecutionContext):boolean {
         const request = context.switchToHttp().getRequest();
         const user = request.comum;
-        return user?.role === 'COMUM'
+        return user?.role === 'COMMON'
     }
 }

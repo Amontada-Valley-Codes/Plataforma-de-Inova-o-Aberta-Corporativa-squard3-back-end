@@ -6,6 +6,6 @@ export class UserGuard implements CanActivate {
     canActivate(context: ExecutionContext):boolean {
         const request = context.switchToHttp().getRequest();
         const user = request.gestor;
-        return user?.role === 'GESTOR'
+        return user?.role === 'MANAGER'
     }
 }

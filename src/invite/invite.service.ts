@@ -1,14 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 import { sign } from 'jsonwebtoken';
-import { Role } from '@prisma/client';
-import { EmpresasService } from '../empresas/empresas.service';
+import { UserRole } from '@prisma/client';
+import { EnterpriseService } from '../enterprise/enterprise.service';
 
 @Injectable()
 export class InviteService {
-    constructor(private readonly mailerService: MailerService,private empresa:EmpresasService) { }
+    constructor(private readonly mailerService: MailerService,private empresa:EnterpriseService) { }
 
-    async generateInvite(email: string, role: Role, corporacaoId: string) {
+    async generateInvite(email: string, role: UserRole, corporationId: string) {
         const jwtSecret = process.env.SECRET_KEY
         const FRONT_END_URL=process.env.FRONT_END_URL
 
@@ -16,13 +16,13 @@ export class InviteService {
             throw new Error("SECRET_KEY não está definida")
         }
         const token = sign(
-            { email, role, corporacaoId },
+            { email, role, corporationId },
             jwtSecret,
             { expiresIn: '15m' },
         );
 
         const inviteLink = `${FRONT_END_URL || "http://localhost:3000"}/register?token=${token}`;
-        const Corporacao = corporacaoId ? await this.empresa.pegarEmpresa(corporacaoId) : null
+        const Corporation = corporationId ? await this.empresa.pegarEmpresa(corporationId) : null
 
         try {
             await this.mailerService.sendMail({
@@ -36,7 +36,7 @@ export class InviteService {
     </div>
     <div style="padding: 20px; text-align: center;">
         <p style="font-size: 16px; color: #555;">Olá,</p>
-        <p style="font-size: 18px; color: #333;">Você foi convidado(a) para se juntar à plataforma da <b>TOPIC</b> ${Corporacao ? `pela a ${Corporacao?.nomeLegal}` : ""}.</p>
+        <p style="font-size: 18px; color: #333;">Você foi convidado(a) para se juntar à plataforma da <b>TOPIC</b> ${Corporation ? `pela a ${Corporation?.legalName}` : ""}.</p>
         <p style="font-size: 16px; color: #555;">Use o link abaixo para criar sua conta e começar a explorar:</p>
         <a href="${inviteLink}" style="display: inline-block; padding: 12px 24px; margin: 20px 0; font-size: 18px; color: #fff; background-color: #007bff; border-radius: 5px; text-decoration: none;">
             Acessar a plataforma

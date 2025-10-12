@@ -26,8 +26,8 @@ describe('UserGuard', () => {
     } as unknown as ExecutionContext;
   }
 
-  it('deve permitir acesso se o avaliador tiver role AVALIADOR', () => {
-    const contexto = criarContextoSimulado('AVALIADOR');
+  it('deve permitir acesso se o avaliador tiver role EVALUATOR', () => {
+    const contexto = criarContextoSimulado('EVALUATOR');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(true);
   });

@@ -1,27 +1,27 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateEmpresasDto } from './dto/create-empresas.dto';
+import { CreateEnterpriseDto } from './dto/create-enterprise.dto';
 
 @Injectable()
-export class EmpresasService {
+export class EnterpriseService {
     constructor(private prisma: PrismaService) { }
 
-    async cadastrarEmpresas(data: CreateEmpresasDto) {
+    async cadastrarEnterprise(data: CreateEnterpriseDto) {
 
-        const corporacaoExists = await this.prisma.corporacao.findUnique({
+        const corporationExists = await this.prisma.corporation.findUnique({
             where: { cnpj: data.cnpj },
         });
 
-        if (corporacaoExists) {
+        if (corporationExists) {
             throw new ConflictException(`O CNPJ ${data.cnpj} já está cadastrado.`);
         }
-        const empresa = await this.prisma.corporacao.create({
+        const empresa = await this.prisma.corporation.create({
             data: data
         })
         return empresa
     }
 
     async pegarEmpresa(id: string) {
-        return this.prisma.corporacao.findUnique({ where: { id } })
+        return this.prisma.corporation.findUnique({ where: { id } })
     }
 }

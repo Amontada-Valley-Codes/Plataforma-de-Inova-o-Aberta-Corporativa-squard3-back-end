@@ -3,8 +3,8 @@ import { AppModule } from './app.module';
 
 const prismaMock = {
   user: { findMany: jest.fn() },
-  desafios: { findMany: jest.fn() },
-  empresas: { findMany: jest.fn() },
+  challenges: { findMany: jest.fn() },
+  enterprise: { findMany: jest.fn() },
   startups: { findMany: jest.fn() },
   invite: { findMany: jest.fn() },
 };

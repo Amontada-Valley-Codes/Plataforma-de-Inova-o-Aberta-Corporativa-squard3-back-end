@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
-import { Estagio, Role, Startup } from "@prisma/client"
+import { MaturityStage, UserRole, Startup } from "@prisma/client"
 import * as bcrypt from 'bcrypt'
 @Injectable()
 export class StartupsService {
@@ -24,29 +24,29 @@ export class StartupsService {
       console.log(`Iniciando importação de ${data.length} startups...`);
       try {
         for (const startups of data) {
-          const userEmail = startups.emailDeContato || `contato_${startups.cnpj}@plataforma.com`;
+          const userEmail = startups.contactEmail || `contato_${startups.cnpj}@plataforma.com`;
       
           try {
         // 2. Cria ou Atualiza a Startup
         const startup = await this.prisma.startup.upsert({
           where: { cnpj: startups.cnpj },
-          update: { nome: startups.nome }, // Atualiza apenas se necessário
+          update: { name: startups.name }, // Atualiza apenas se necessário
           create: {...startups},
         });
 
-        // 3. Cria o Usuário MEMBRO_STARTUP e o vincula
-        await this.prisma.usuario.upsert({
+        // 3. Cria o Usuário STARTUP_MEMBER e o vincula
+        await this.prisma.user.upsert({
           where: { email: userEmail },
           update: { 
             // Se o usuário já existir, apenas garante que está vinculado à startup correta
             startupId: startup.id,
-            role: Role.MEMBRO_STARTUP 
+            role: UserRole.STARTUP_MEMBER 
           },
           create: {
-            nome: `Membro ${startup.nome}`,
+            name: `Membro ${startup.name}`,
             email: userEmail,
             password: hashedPassword, // Usa a senha hasheada
-            role: Role.MEMBRO_STARTUP,
+            role: UserRole.STARTUP_MEMBER,
             startupId: startup.id, // Vincula à Startup recém-criada
           },
         });
@@ -72,26 +72,26 @@ export class StartupsService {
       }
     }
   }
-  async findAll(filters: { tecnologia?: string, setor?: string, problema?: string, estagio?: Estagio }) {
+  async findAll(filters: { technologies?: string, sector?: string, problemsSolved?: string, MaturityStage?: MaturityStage }) {
     return this.prisma.startup.findMany({
       where: {
-        tecnologias: filters.tecnologia
-          ? { contains: filters.tecnologia, mode: 'insensitive' }
+        technologies: filters.technologies
+          ? { contains: filters.technologies, mode: 'insensitive' }
           : undefined,
-        segmentoDeAtuacao: filters.setor
-          ? { contains: filters.setor, mode: 'insensitive' }
+        areaOfExpertise: filters.sector
+          ? { contains: filters.sector, mode: 'insensitive' }
           : undefined,
-        problemasQueResolve: filters.problema
-          ? { contains: filters.problema, mode: 'insensitive' }
+        problemsSolved: filters.problemsSolved
+          ? { contains: filters.problemsSolved, mode: 'insensitive' }
           : undefined,
-        estagioDeMaturidade: filters.estagio
+        maturityStage: filters.MaturityStage
       },
     });
   }
   async findByName(busca: string) {
     return await this.prisma.startup.findMany({
       where: {
-        nome: {
+        name: {
           contains: busca,
           mode: 'insensitive'
         }

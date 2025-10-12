@@ -12,7 +12,7 @@ describe('PrismaModule (mock)', () => {
     })
       .overrideProvider(PrismaService)
       .useValue({
-        usuario: { findMany: jest.fn().mockResolvedValue([{ id: 1, nome: 'Mock' }]) },
+       user: { findMany: jest.fn().mockResolvedValue([{ id: 1, name: 'Mock' }]) },
       })
       .compile();
 
@@ -28,7 +28,7 @@ describe('PrismaModule (mock)', () => {
   });
 
   it('deve usar mock do findMany', async () => {
-    const users = await service.usuario.findMany();
-    expect(users).toEqual([{ id: 1, nome: 'Mock' }]);
+    const users = await service.user.findMany();
+    expect(users).toEqual([{ id: 1, name: 'Mock' }]);
   });
 });

@@ -3,7 +3,7 @@ import { StartupsService } from './startups.service';
 import { PrismaService } from '../prisma/prisma.service';
 import * as fs from 'fs';
 import * as path from 'path';
-import { Estagio } from '@prisma/client';
+import { MaturityStage } from '@prisma/client';
 
 // Mock do Prisma
 const mockPrisma = {
@@ -23,19 +23,19 @@ describe('StartupsService', () => {
   const mockData = [
     {
       cnpj: '123',
-      nome: 'Startup 1',
-      tecnologias: 'Node',
-      segmentoDeAtuacao: 'Tech',
-      problemasQueResolve: 'Teste',
-      estagioDeMaturidade: Estagio.IDEACAO,
+      name: 'Startup 1',
+      technologies: 'Node',
+      areaOfExpertise: 'Tech',
+      problemsSolved: 'Teste',
+      MaturityStage: MaturityStage.IDEATION,
     },
     {
       cnpj: '456',
-      nome: 'Startup 2',
-      tecnologias: 'Java',
-      segmentoDeAtuacao: 'Edu',
-      problemasQueResolve: 'Teste2',
-      estagioDeMaturidade: Estagio.OPERACAO,
+      name: 'Startup 2',
+      technologies: 'Java',
+      areaOfExpertise: 'Edu',
+      problemsSolved: 'Teste2',
+      MaturityStage: MaturityStage.OPERATION,
     },
   ];
 
@@ -116,10 +116,10 @@ describe('StartupsService', () => {
       expect(result).toEqual(mockData);
       expect(mockPrisma.startup.findMany).toHaveBeenCalledWith({
         where: {
-          tecnologias: undefined,
-          segmentoDeAtuacao: undefined,
-          problemasQueResolve: undefined,
-          estagioDeMaturidade: undefined,
+          technologies: undefined,
+          areaOfExpertise: undefined,
+          problemsSolved: undefined,
+          MaturityStage: undefined,
         },
       });
     });
@@ -128,10 +128,10 @@ describe('StartupsService', () => {
       mockPrisma.startup.findMany.mockResolvedValue(mockData);
 
       const filters = {
-        tecnologia: 'Node',
-        setor: 'Tech',
-        problema: 'Teste',
-        estagio: Estagio.IDEACAO,
+        technologies: 'Node',
+        sector: 'Tech',
+        problemsSolved: 'Teste',
+        MaturityStage: MaturityStage.IDEATION,
       };
 
       const result = await service.findAll(filters);
@@ -139,24 +139,24 @@ describe('StartupsService', () => {
       expect(result).toEqual(mockData);
       expect(mockPrisma.startup.findMany).toHaveBeenCalledWith({
         where: {
-          tecnologias: { contains: 'Node', mode: 'insensitive' },
-          segmentoDeAtuacao: { contains: 'Tech', mode: 'insensitive' },
-          problemasQueResolve: { contains: 'Teste', mode: 'insensitive' },
-          estagioDeMaturidade: Estagio.IDEACAO,
+          technologies: { contains: 'Node', mode: 'insensitive' },
+          areaOfExpertise: { contains: 'Tech', mode: 'insensitive' },
+          problemsSolved: { contains: 'Teste', mode: 'insensitive' },
+          MaturityStage: MaturityStage.IDEATION,
         },
       });
     });
   });
 
   describe('findByName', () => {
-    it('deve buscar startups por nome', async () => {
+    it('deve buscar startups por name', async () => {
       mockPrisma.startup.findMany.mockResolvedValue(mockData);
 
       const result = await service.findByName('Startup');
 
       expect(result).toEqual(mockData);
       expect(mockPrisma.startup.findMany).toHaveBeenCalledWith({
-        where: { nome: { contains: 'Startup', mode: 'insensitive' } },
+        where: { name: { contains: 'Startup', mode: 'insensitive' } },
       });
     });
   });

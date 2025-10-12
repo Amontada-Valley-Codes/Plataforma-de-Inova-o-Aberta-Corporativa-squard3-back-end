@@ -13,182 +13,166 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Funil {
-  GERACAO
-  PRE_TRIAGEM
-  IDEACAO
-  TRIAGEM_DETALHADA
-  EXPERIMENTACAO
+enum FunnelStage {
+  GENERATION
+  PRE_SCREENING
+  IDEATION
+  DETAILED_SCREENING
+  EXPERIMENTATION
 }
 
-model Desafio {
-  id String @id @default(uuid())
-  nome String
-  dataDeInicio DateTime
-  dataDeFim DateTime
-  tema String
-  publicar Opcao
+model Challenge {
+  id            String        @id @default(uuid())
+  name          String
+  startDate     DateTime
+  endDate       DateTime
+  theme         String
+  publishOption PublishOption
 
-  // relacionamento N:1 com corporação
-  corporacaoId String
-  corporacao Corporacao @relation(fields: [corporacaoId], references: [id]) 
+  corporationId String
+  corporation   Corporation @relation(fields: [corporationId], references: [id])
 
-  status Funil @default(GERACAO)
-  
-  conexoes Conexao[]
+  status FunnelStage @default(GENERATION)
 
-  comments Comment[]
-
-  votes Vote[]
-
+  connections Connection[]
+  comments    Comment[]
+  votes       Vote[]
   evaluations Evaluation[]
 }
 
-enum Opcao {
-  PUBLICO
-  RESTRITO
+enum PublishOption {
+  PUBLIC
+  RESTRICTED
 }
 
 model Startup {
-  id String @id @default(uuid())
-  nome String
-  emailDeContato String? @unique
-  cnpj String @db.VarChar(18) @unique
-  segmentoDeAtuacao String
-  problemasQueResolve String
-  tecnologias String
-  estagioDeMaturidade Estagio
-  localizacao String
-  fundadoores String[]
-  pitch String
-  links String[]
+  id              String        @id @default(uuid())
+  name            String
+  contactEmail    String?       @unique
+  cnpj            String        @unique @db.VarChar(18)
+  areaOfExpertise String
+  problemsSolved  String
+  technologies    String
+  maturityStage   MaturityStage
+  location        String
+  founders        String[]
+  pitch           String
+  links           String[]
 
-  
-  conexoes Conexao[]
-
-  usuarios Usuario[]
+  connections Connection[]
+  users       User[]
 }
 
-enum Estagio {
-  IDEACAO
-  OPERACAO
-  TRACAO
-  ESCALA
+enum MaturityStage {
+  IDEATION
+  OPERATION
+  TRACTION
+  SCALE
 }
 
-model Corporacao {
-  // --- IDENTIFICAÇÃO E REGISTRO ---
-  id                  String      @id @default(uuid())
-  cnpj                String   @unique @db.VarChar(18) // CNPJ/NIF. Único para cada empresa
-  nomeLegal           String   @db.VarChar(255)
-  nomeFantasia        String?  @db.VarChar(255) // Opcional
-  dataFundacao        DateTime? @db.Date // Opcional
+model Corporation {
+  id             String    @id @default(uuid())
+  cnpj           String    @unique @db.VarChar(18)
+  legalName      String    @db.VarChar(255)
+  tradingName    String?   @db.VarChar(255)
+  foundationDate DateTime? @db.Date
 
-  // --- LOCALIZAÇÃO ---
-  enderecoPrincipal   String   @db.VarChar(255)
+  mainAddress String @db.VarChar(255)
 
-  // --- CONTATO E CLASSIFICAÇÃO ---
-  telefonePrincipal   String?  @db.VarChar(20)
-  emailGeral          String?  @db.VarChar(150)
-  website             String?  @db.VarChar(255)
-  setor               String   @db.VarChar(100) // Ex: "Tecnologia", "Finanças"
-  porte               String   @db.VarChar(50)  // Ex: "Pequena", "Média", "Grande"
+  mainPhone    String? @db.VarChar(20)
+  generalEmail String? @db.VarChar(150)
+  website      String? @db.VarChar(255)
+  sector       String  @db.VarChar(100)
+  size         String  @db.VarChar(50)
 
-  // --- STATUS E METADADOS ---
-  ativa               Boolean  @default(true) // Se a empresa está ativa no sistema
-  dataCriacao         DateTime @default(now())
-  dataAtualizacao     DateTime @updatedAt
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  // relacionamento 1:N com desafio
-  desafios Desafio[]
-
-  usuarios Usuario[]
+  challenges Challenge[]
+  users      User[]
 }
 
-model Usuario {
-  id String @id @default(uuid())
-  nome String
-  email String @unique
+model User {
+  id       String   @id @default(uuid())
+  name     String
+  email    String   @unique
   password String
-  role Role @default(COMUM)
+  role     UserRole @default(COMMON)
 
-  corporacaoId String?
-  corporacao Corporacao? @relation(fields: [corporacaoId], references: [id])
-  
+  corporationId String?
+  corporation   Corporation? @relation(fields: [corporationId], references: [id])
+
   startupId String?
-  startup Startup? @relation(fields: [startupId], references: [id])
+  startup   Startup? @relation(fields: [startupId], references: [id])
 
-  comments Comment[]
-
-  votes Vote[]
-
+  comments    Comment[]
+  votes       Vote[]
   evaluations Evaluation[]
 }
 
-enum Role {
-  COMUM
-  AVALIADOR
-  GESTOR
+enum UserRole {
+  COMMON
+  EVALUATOR
+  MANAGER
   ADMIN
-  MEMBRO_STARTUP
+  STARTUP_MEMBER
 }
 
-model Conexao {
-  id String @id @default(uuid())
-  status ConexaoStatus
-  dataCriacao DateTime @default(now())
-  
-  desafioId String
-  desafio Desafio @relation(fields: [desafioId] ,references: [id])
+model Connection {
+  id        String           @id @default(uuid())
+  status    ConnectionStatus
+  createdAt DateTime         @default(now())
+
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
 
   startupId String
-  startup Startup @relation(fields: [startupId], references: [id])
+  startup   Startup @relation(fields: [startupId], references: [id])
 
-  @@unique([desafioId,startupId])
-  
+  @@unique([challengeId, startupId])
 }
 
-enum ConexaoStatus {
-  PEDENTE
-  ACEITADA
-  REJEITADA
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
 }
 
 model Comment {
-  id String @id @default(uuid())
-  content String
+  id        String   @id @default(uuid())
+  content   String
   createdAt DateTime @default(now())
 
   userId String
-  user Usuario @relation(fields: [userId], references: [id])
-  
-  challengeId String
-  challenge Desafio @relation(fields: [challengeId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
 
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
 }
 
 model Vote {
-  id String @id @default(uuid())
+  id        String   @id @default(uuid())
   createdAt DateTime @default(now())
 
   userId String
-  user Usuario @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
 
   challengeId String
-  challenge Desafio @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
 
   @@unique([userId, challengeId])
 }
 
 model Evaluation {
-  id String @id @default(uuid())
-  criteria Json // pode armazenar checklist em formato flexível
-  score Int?
+  id       String  @id @default(uuid())
+  criteria Json
+  score    Int?
   feedback String?
-  
+
   challengeId String
-  challenge Desafio @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
 
   evaluatorId String
-  evaluator Usuario @relation(fields: [evaluatorId], references: [id])
+  evaluator   User   @relation(fields: [evaluatorId], references: [id])
 }

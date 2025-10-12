@@ -4,7 +4,6 @@ import { ApiBody, ApiConflictResponse, ApiCreatedResponse, ApiResponse } from '@
 import { LoginDto } from './dto/login.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 import { RegisterUserDto } from './dto/register.dto';
-import { Role } from '@prisma/client';
 
 @Controller('auth')
 export class AuthController {

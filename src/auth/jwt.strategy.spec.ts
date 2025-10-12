@@ -41,12 +41,12 @@ describe('JwtStrategy', () => {
         userId: string;
         email: string;
         role: string;
-        corporacaoId: string;
+        corporationId: string;
       } = {
         userId: '123',
         email: 'test@example.com',
         role: 'admin',
-        corporacaoId: 'corp-1',
+        corporationId: 'corp-1',
       };
 
       const result = await jwtStrategy.validate(payload);
@@ -55,7 +55,7 @@ describe('JwtStrategy', () => {
         userId: '123',
         email: 'test@example.com',
         role: 'admin',
-        corporacaoId: 'corp-1',
+        corporationId: 'corp-1',
       });
     });
   });

@@ -3,12 +3,12 @@ import { Controller, Get, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { GetUser } from './user.decorator';
-import { JwtPayload } from 'src/auth/interfaces/jwt-payload.interface';
+import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 const mockUser: JwtPayload = {
   sub: '1',
   email: 'teste@teste.com',
-  corporacaoId: '10',
+  corporationId: '10',
   role: 'ADMIN',
 };
 
@@ -25,9 +25,9 @@ class TestController {
     return email;
   }
 
-  @Get('corporacaoId')
-  getCorporacaoId(@GetUser('corporacaoId') corporacaoId: string) {
-    return corporacaoId;
+  @Get('corporation')
+  getCorporationId(@GetUser('corporationId') corporationId: string) {
+    return corporationId;
   }
 }
 
@@ -60,9 +60,9 @@ describe('GetUser decorator integrado', () => {
     expect(res.text).toBe(mockUser.email);
   });
 
-  it('deve retornar apenas a corporacaoId', async () => {
-    const res = await request(app.getHttpServer()).get('/corporacaoId');
-    expect(res.text).toBe(mockUser.corporacaoId);
+  it('deve retornar apenas a corporationId', async () => {
+    const res = await request(app.getHttpServer()).get('/corporation');
+    expect(res.text).toBe(mockUser.corporationId);
   });
 
   afterAll(async () => {
