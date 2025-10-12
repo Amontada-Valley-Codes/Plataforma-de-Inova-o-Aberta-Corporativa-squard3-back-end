@@ -58,9 +58,18 @@ model Startup {
   founders        String[]
   pitch           String
   links           String[]
-
+  reason          String?
+  StartupStatus StartupStatus @default(PENDING)
+  
   connections Connection[]
   users       User[]
+}
+
+enum StartupStatus {
+  PENDING   
+  APPROVED  
+  REJECTED  
+  DISABLED 
 }
 
 enum MaturityStage {

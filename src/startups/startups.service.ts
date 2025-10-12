@@ -1,9 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaService } from '../prisma/prisma.service';
-import { MaturityStage, UserRole, Startup } from "@prisma/client"
+import { MaturityStage, UserRole, Startup, StartupStatus } from "@prisma/client"
 import * as bcrypt from 'bcrypt'
+import { CreateStartupDto } from '../startups/dto/create-startup.dto';
+import { Prisma } from '@prisma/client';
+
+interface StartupFilters {
+  technologies?: string;
+  sector?: string;
+  problemsSolved?: string;
+  MaturityStage?: MaturityStage;
+  startupStatus?: StartupStatus; 
+}
+
 @Injectable()
 export class StartupsService {
 
@@ -27,70 +38,150 @@ export class StartupsService {
           const userEmail = startups.contactEmail || `contato_${startups.cnpj}@plataforma.com`;
       
           try {
-        // 2. Cria ou Atualiza a Startup
-        const startup = await this.prisma.startup.upsert({
-          where: { cnpj: startups.cnpj },
-          update: { name: startups.name }, // Atualiza apenas se necessário
-          create: {...startups},
-        });
+            const startup = await this.prisma.startup.upsert({
+              where: { cnpj: startups.cnpj },
+              update: { name: startups.name }, 
+              create: {
+                ...startups as any, 
+                startupStatus: StartupStatus.APPROVED, 
+                reason: null,
+              },
+            });
 
-        // 3. Cria o Usuário STARTUP_MEMBER e o vincula
-        await this.prisma.user.upsert({
-          where: { email: userEmail },
-          update: { 
-            // Se o usuário já existir, apenas garante que está vinculado à startup correta
-            startupId: startup.id,
-            role: UserRole.STARTUP_MEMBER 
-          },
-          create: {
-            name: `Membro ${startup.name}`,
-            email: userEmail,
-            password: hashedPassword, // Usa a senha hasheada
-            role: UserRole.STARTUP_MEMBER,
-            startupId: startup.id, // Vincula à Startup recém-criada
-          },
-        });
+            await this.prisma.user.upsert({
+              where: { email: userEmail },
+              update: { 
+                startupId: startup.id,
+                role: UserRole.STARTUP_MEMBER 
+              },
+              create: {
+                name: `Membro ${startup.name}`,
+                email: userEmail,
+                password: hashedPassword,
+                role: UserRole.STARTUP_MEMBER,
+                startupId: startup.id,
+              },
+            });
 
+          } catch (e) {
+            console.error(`\nErro ao processar Startup ${startups.cnpj}:`, (e as Error).message);
+            continue; 
+          }
+        }
+        console.log('\nImportação de Startups e Usuários concluída com sucesso!');
+        console.log(`Lembre-se: A senha padrão é "${senhaPadrao}".`);
       } catch (e) {
-        console.error(`\nErro ao processar Startup ${startups.cnpj}:`, e.message);
-        // Continue para a próxima Startup, mesmo com erro em uma
-        continue; 
-      }
-    }
-    console.log('\nImportação de Startups e Usuários concluída com sucesso!');
-    console.log(`Lembre-se: A senha padrão é "${senhaPadrao}".`);
-      } catch (e) {
-        console.error(`Erro inesperado ao processar ${JSON.stringify(data)}:`, e.message);
+        console.error(`Erro inesperado ao processar os dados:`, (e as Error).message);
       }
     } catch (error) {
-      if (error.code === 'ENOENT') {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         console.error(`Erro: Arquivo JSON '${jsonPath}' não encontrado.`);
       } else if (error instanceof SyntaxError) {
-        console.error(`Erro: Arquivo JSON inválido '${jsonPath}'.`, error.message);
+        console.error(`Erro: Arquivo JSON inválido '${jsonPath}'.`, (error as Error).message);
       } else {
         console.error('Erro durante a importação:', error);
       }
     }
   }
-  async findAll(filters: { technologies?: string, sector?: string, problemsSolved?: string, MaturityStage?: MaturityStage }) {
+
+  async create(data: CreateStartupDto): Promise<Startup> {
+    try {
+      const newStartup = await this.prisma.startup.create({
+        data: data as Prisma.StartupCreateInput,
+      });
+
+      const userEmail = newStartup.contactEmail || `contato_${newStartup.cnpj}@plataforma.com`;
+      const senhaPadrao = 'startup1342';
+      const hashedPassword = await bcrypt.hash(senhaPadrao, 10);
+
+      await this.prisma.user.create({
+        data: {
+          name: `Membro ${newStartup.name}`,
+          email: userEmail,
+          password: hashedPassword,
+          role: UserRole.STARTUP_MEMBER,
+          startupId: newStartup.id,
+        },
+      });
+
+      console.log(`Usuário de acesso para ${newStartup.name} criado. Senha temporária: ${senhaPadrao}`);
+
+      return newStartup;
+
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new NotFoundException('CNPJ ou email de contato já cadastrado.');
+      }
+      throw error;
+    }
+  }
+
+  async updateStatus(startupId: string, newStatus: StartupStatus, reason?: string): Promise<Startup> {
+    const existingStartup = await this.prisma.startup.findUnique({
+      where: { id: startupId },
+    });
+
+    if (!existingStartup) {
+      throw new NotFoundException(`Startup com ID ${startupId} não encontrada.`);
+    }
+
+    const updateData: { startupStatus: StartupStatus; reason?: string | null } = {
+      startupStatus: newStatus,
+    };
+
+    if (newStatus === StartupStatus.APPROVED || newStatus === StartupStatus.PENDING) {
+      updateData.reason = null;
+    } else if (reason) {
+      updateData.reason = reason;
+    }
+
+    const updatedStartup = await this.prisma.startup.update({
+      where: { id: startupId },
+      data: updateData,
+    });
+    
+    if (newStatus === StartupStatus.APPROVED) {
+            const startupUsers = await this.prisma.user.findMany({
+                where: {
+                    startupId: startupId,
+                    role: UserRole.STARTUP_MEMBER
+                }
+            });
+
+            if (startupUsers.length > 0) {
+                console.log(`Startup ${updatedStartup.name} APROVADA. Notificando usuários: ${startupUsers.map(u => u.email).join(', ')}`);
+            }
+        }
+        
+        if (newStatus === StartupStatus.DISABLED || newStatus === StartupStatus.REJECTED) {
+             console.log(`Startup ${updatedStartup.name} ${newStatus}. Razão: ${reason}`);
+        }
+
+
+    return updatedStartup;
+  }
+
+  async findAll(filters: StartupFilters) {
+    const whereClause: Prisma.StartupWhereInput = {
+        StartupStatus: filters.startupStatus || StartupStatus.APPROVED, 
+
+        ...(filters.technologies && { technologies: { contains: filters.technologies, mode: 'insensitive' } }),
+        ...(filters.sector && { areaOfExpertise: { contains: filters.sector, mode: 'insensitive' } }),
+        ...(filters.problemsSolved && { problemsSolved: { contains: filters.problemsSolved, mode: 'insensitive' } }),
+        ...(filters.MaturityStage && { maturityStage: filters.MaturityStage }),
+    };
+
     return this.prisma.startup.findMany({
-      where: {
-        technologies: filters.technologies
-          ? { contains: filters.technologies, mode: 'insensitive' }
-          : undefined,
-        areaOfExpertise: filters.sector
-          ? { contains: filters.sector, mode: 'insensitive' }
-          : undefined,
-        problemsSolved: filters.problemsSolved
-          ? { contains: filters.problemsSolved, mode: 'insensitive' }
-          : undefined,
-        maturityStage: filters.MaturityStage
-      },
+      where: whereClause,
+      
     });
   }
+
   async findByName(busca: string) {
+
     return await this.prisma.startup.findMany({
       where: {
+        StartupStatus: StartupStatus.APPROVED,
         name: {
           contains: busca,
           mode: 'insensitive'
@@ -98,5 +189,4 @@ export class StartupsService {
       }
     });
   }
-
 }
