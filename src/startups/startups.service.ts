@@ -42,8 +42,8 @@ export class StartupsService {
               where: { cnpj: startups.cnpj },
               update: { name: startups.name }, 
               create: {
-                ...startups as any, 
-                startupStatus: StartupStatus.APPROVED, 
+                ...startups, 
+                StartupStatus: StartupStatus.APPROVED, 
                 reason: null,
               },
             });
