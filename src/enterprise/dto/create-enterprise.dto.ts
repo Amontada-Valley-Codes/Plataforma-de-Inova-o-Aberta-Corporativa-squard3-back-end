@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsUrl } from 'class-validator';
 
 export class CreateEnterpriseDto {
   @ApiProperty({
@@ -10,7 +10,7 @@ export class CreateEnterpriseDto {
   @IsString()
   cnpj: string;
 
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'O nome legal completo da empresa.',
     example: 'Inovação Digital Ltda.',
   })
@@ -18,8 +18,8 @@ export class CreateEnterpriseDto {
   @IsString()
   legalName: string;
 
-  @ApiProperty({ 
-    description: 'O nome comercial ou fantasia da empresa.', 
+  @ApiProperty({
+    description: 'O nome comercial ou fantasia da empresa.',
     required: false,
     example: 'ID Tech Solutions',
   })
@@ -27,7 +27,13 @@ export class CreateEnterpriseDto {
   @IsString()
   tradingName?: string;
 
-  @ApiProperty({ 
+  @ApiProperty({ example: "http://luarDoSertao.com/logo.png", description: "logo do lugar" })
+  @IsString({ message: "O link da logo deve ser uma string" })
+  @IsUrl({}, { message: "A logo deve ser uma  url" })
+  logo: string
+
+
+  @ApiProperty({
     description: 'Rua, número e complemento da sede principal.',
     example: 'Av. Paulista, 1000, 15º andar, São Paulo - SP',
   })
@@ -35,15 +41,15 @@ export class CreateEnterpriseDto {
   @IsString()
   mainAddress: string;
 
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Setor de atuação (Ex: Tecnologia, Finanças).',
     example: 'Tecnologia da Informação',
   })
   @IsNotEmpty()
   @IsString()
   sector: string;
-  
-  @ApiProperty({ 
+
+  @ApiProperty({
     description: 'Porte da empresa (Ex: Pequena, Grande).',
     example: 'Grande',
   })
@@ -51,8 +57,8 @@ export class CreateEnterpriseDto {
   @IsString()
   size: string;
 
-  @ApiProperty({ 
-    description: 'Telefone principal da empresa.', 
+  @ApiProperty({
+    description: 'Telefone principal da empresa.',
     required: false,
     example: '(11) 5555-1234',
   })
@@ -60,17 +66,17 @@ export class CreateEnterpriseDto {
   @IsString()
   mainPhone?: string;
 
-  @ApiProperty({ 
-    description: 'Email de contato geral da empresa.', 
+  @ApiProperty({
+    description: 'Email de contato geral da empresa.',
     required: false,
     example: 'contato@idtech.com.br',
   })
   @IsOptional()
   @IsString()
   generalEmail?: string;
-  
-  @ApiProperty({ 
-    description: 'URL do website da empresa.', 
+
+  @ApiProperty({
+    description: 'URL do website da empresa.',
     required: false,
     example: 'https://www.idtech.com.br',
   })
