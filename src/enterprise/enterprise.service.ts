@@ -6,13 +6,13 @@ import { CreateEnterpriseDto } from './dto/create-enterprise.dto';
 export class EnterpriseService {
     constructor(private prisma: PrismaService) { }
 
-    async cadastrarEnterprise(data: CreateEnterpriseDto) {
+    async cadastrarEnterprise(data:CreateEnterpriseDto) {
 
-        const corporationExists = await this.prisma.corporation.findUnique({
+        const corporacaoExists = await this.prisma.corporation.findUnique({
             where: { cnpj: data.cnpj },
         });
 
-        if (corporationExists) {
+        if (corporacaoExists) {
             throw new ConflictException(`O CNPJ ${data.cnpj} já está cadastrado.`);
         }
         const empresa = await this.prisma.corporation.create({
