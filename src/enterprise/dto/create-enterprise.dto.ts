@@ -27,6 +27,14 @@ export class CreateEnterpriseDto {
   @IsString()
   tradingName?: string;
 
+  @ApiProperty({
+    description: 'A data de fundação da empresa',
+    example: '2022-04-07',
+  })
+  @IsNotEmpty()
+  @IsString()
+  foundationDate?: string
+
   @ApiProperty({ example: "http://luarDoSertao.com/logo.png", description: "logo do lugar" })
   @IsString({ message: "O link da logo deve ser uma string" })
   @IsUrl({}, { message: "A logo deve ser uma  url" })
