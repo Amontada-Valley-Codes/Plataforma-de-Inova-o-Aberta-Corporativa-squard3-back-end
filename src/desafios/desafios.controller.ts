@@ -12,17 +12,17 @@ import { Funil } from '@prisma/client';
 @UseGuards(jwtAuthGuard)
 @Controller('desafios')
 export class DesafiosController {
-  constructor(private readonly desafiosService: DesafiosService) {}
+  constructor(private readonly desafiosService: DesafiosService) { }
 
   @Post()
   @ApiOperation({
     summary: 'Criar um novo desafio',
     description: 'Permite que gestores de inovação registrem um novo desafio para sua corporação.'
   })
-  @ApiResponse({ status: 201, description: 'Desafio criado com sucesso.'})
-  @ApiResponse({ status: 400, description: 'Dados inválidos.'})
-  create(@Body() dto: CreateDesafioDto, @GetUser() user:any) {
-    return this.desafiosService.create(dto,user.corporacaoId);
+  @ApiResponse({ status: 201, description: 'Desafio criado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados inválidos.' })
+  create(@Body() dto: CreateDesafioDto, @GetUser() user: any) {
+    return this.desafiosService.create(dto, user.corporacaoId);
   }
 
   @Get()
@@ -30,7 +30,7 @@ export class DesafiosController {
     summary: 'Listar desafios da corporação',
     description: 'Retorna todos os desafios vinculados a uma corporção. **Usuários:** Gestor, Avaliador, Usuário Comum da corporação.'
   })
-  @ApiResponse({ status: 200, description: 'Lista de desafios da corporação retornada com sucesso.'})
+  @ApiResponse({ status: 200, description: 'Lista de desafios da corporação retornada com sucesso.' })
   findAllByEnterprise(@GetUser() user: any) {
     return this.desafiosService.findAllByEnterprise(user.corporacaoId);
   }
@@ -39,19 +39,20 @@ export class DesafiosController {
   findByFunnel(@GetUser() user: any) {
     return this.desafiosService.findByFunnel(user.corporacaoId)
   }
-@Get('quadro')
+  
+  @Get('quadro')
   @ApiOperation({ summary: 'Obter o quadro  completo' })
   @ApiOkResponse({ description: 'Quadro  retornado com sucesso.' })
   getBoard(@Query() query: PaginatedQueryDto, @GetUser() user: any) {
-    return this.desafiosService.getBoard(user.corporacaoId,query.limit);
+    return this.desafiosService.getBoard(user.corporacaoId, query.limit);
   }
   @Get('coluna/:status')
   @ApiOperation({ summary: 'Obter desafios por status (coluna) com paginação' })
-  @ApiParam({ 
-    name: 'status', 
-    enum: Funil, 
-    description: 'O status do Funil (coluna) a ser consultado.', 
-    example: Funil.GERACAO 
+  @ApiParam({
+    name: 'status',
+    enum: Funil,
+    description: 'O status do Funil (coluna) a ser consultado.',
+    example: Funil.GERACAO
   })
   @ApiOkResponse({ description: 'Lista paginada de desafios da coluna retornada com sucesso.' })
   getDesafiosByStatus(
@@ -72,28 +73,28 @@ export class DesafiosController {
   }
 
   @Patch(':id')
-  @HttpCode(200) 
+  @HttpCode(200)
   @ApiOperation({ summary: 'Atualizar o status (coluna) de um desafio' })
-  @ApiParam({ 
-    name: 'id', 
-    description: 'ID do desafio a ser atualizado.', 
-    type: String, 
-    example: 'uuid-do-desafio-123' 
+  @ApiParam({
+    name: 'id',
+    description: 'ID do desafio a ser atualizado.',
+    type: String,
+    example: 'uuid-do-desafio-123'
   })
   @ApiBody({
-  schema: {
-    type: 'object',
-    properties: {
-      status: { 
-        type: 'string', 
-        enum: Object.values(Funil),
-        example: Funil.PRE_TRIAGEM,
-        description: 'Novo status do Funil para o desafio.'
+    schema: {
+      type: 'object',
+      properties: {
+        status: {
+          type: 'string',
+          enum: Object.values(Funil),
+          example: Funil.PRE_TRIAGEM,
+          description: 'Novo status do Funil para o desafio.'
+        },
       },
+      required: ['status'], // O campo 'status' é obrigatório
     },
-    required: ['status'], // O campo 'status' é obrigatório
-  },
-})
+  })
   @ApiOkResponse({ description: 'Status do desafio atualizado com sucesso.' })
   @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
   updateDesafioStatus(
@@ -102,7 +103,7 @@ export class DesafiosController {
     @Body() updateStatusDto: UpdateStatusDto,
   ) {
     try {
-      return this.desafiosService.updateStatus(user.corporacaoId,id, updateStatusDto.status);
+      return this.desafiosService.updateStatus(user.corporacaoId, id, updateStatusDto.status);
     } catch (error) {
       throw new NotFoundException(error.message);
     }
@@ -113,7 +114,7 @@ export class DesafiosController {
     summary: 'Listar desafios públicos',
     description: 'Retorna todos os desafios vinculados a uma corporação. **Usuários:** Startups, público geral (sem login)'
   })
-  @ApiResponse({ status: 200, description: 'Lista de desafios públicos retornada com sucesso.'})
+  @ApiResponse({ status: 200, description: 'Lista de desafios públicos retornada com sucesso.' })
   findAllPublics() {
     return this.desafiosService.findAllPublics()
   }
@@ -123,10 +124,10 @@ export class DesafiosController {
     summary: 'Obter desafio (detalhes básicos)',
     description: 'Retorna os detalhes básicos de um desafio. **Usuários:** Startups, público geral, usuário comum da corporação.'
   })
-  @ApiResponse({ status: 200, description: 'Detalhes básicos do desafio retornados com sucesso.'})
-  @ApiResponse({ status: 404, description: 'Desafio não encontrado.'})
+  @ApiResponse({ status: 200, description: 'Detalhes básicos do desafio retornados com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
   findOne(@Param('id') id: string, @GetUser() user: any) {
-    return this.desafiosService.findOne(id,false, user.corporacaoId);
+    return this.desafiosService.findOne(id, false, user.corporacaoId);
   }
 
   @Get(':id/detalhes')
@@ -134,8 +135,8 @@ export class DesafiosController {
     summary: 'Obter desafio (detalhes completos)',
     description: 'Retorna informações detalhadas de um desafio, incluindo dados da corporação. **Usuários:** Gestor, Avaliador.'
   })
-  @ApiResponse({ status: 200, description: 'Detalhes completos do desafio retornados com sucesso.'})
-  @ApiResponse({ status: 404, description: 'Desafio não encontrado.'})
+  @ApiResponse({ status: 200, description: 'Detalhes completos do desafio retornados com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
   findOneWithDetails(@Param('id') id: string, @GetUser() user: any) {
     return this.desafiosService.findOne(id, true, user.corporacaoId)
   }
@@ -145,8 +146,8 @@ export class DesafiosController {
     summary: 'Atualizar desafio',
     description: 'Permite que gestores atualizem as informações de um desafio existente.'
   })
-  @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso.'})
-  @ApiResponse({ status: 404, description: 'Desafio não encontrado.'})
+  @ApiResponse({ status: 200, description: 'Desafio atualizado com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
   update(@Param('id') id: string, @Body() dto: UpdateDesafioDto) {
     return this.desafiosService.update(id, dto);
   }
@@ -156,8 +157,8 @@ export class DesafiosController {
     summary: 'Remover desafio',
     description: 'Permite que gestores removam um desafio do sistema.'
   })
-  @ApiResponse({ status: 200, description: 'Desafio removido com sucesso.'})
-  @ApiResponse({ status: 404, description: 'Desafio não encontrado.'})
+  @ApiResponse({ status: 200, description: 'Desafio removido com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Desafio não encontrado.' })
   remove(@Param('id') id: string) {
     return this.desafiosService.remove(id);
   }
