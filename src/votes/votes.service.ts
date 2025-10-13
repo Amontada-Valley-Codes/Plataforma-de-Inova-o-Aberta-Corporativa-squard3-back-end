@@ -10,7 +10,7 @@ export class VotesService {
   async create(data: CreateVoteDto, userId: string): Promise<Vote> {
     const { challengeId } = data
 
-    const challenge = await this.prisma.desafio.findUnique({
+    const challenge = await this.prisma.challenge.findUnique({
       where: { id: challengeId }
     })
     if(!challenge) throw new NotFoundException('Desafio não encontrado')

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { Comment } from '@prisma/client';
 
 @Injectable()
@@ -11,10 +11,10 @@ export class CommentsService {
   async create(dto: CreateCommentDto, userId: string): Promise<Comment> {
     const { content, challengeId } = dto
 
-    const challenge = await this.prisma.desafio.findUnique({
+    const challenge = await this.prisma.challenge.findUnique({
       where: { id: challengeId },
     })
-    if (!challenge) throw new NotFoundException('Desafio não encontrado')
+    if (!challenge) throw new NotFoundException('Challenge não encontrado')
 
     return this.prisma.comment.create({
       data: {
@@ -32,7 +32,7 @@ export class CommentsService {
         user: {
           select: {
             id: true,
-            nome: true,
+            name: true,
           },
         },
       },

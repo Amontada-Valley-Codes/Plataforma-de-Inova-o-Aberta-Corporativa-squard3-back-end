@@ -1,18 +1,18 @@
 import { ExecutionContext } from '@nestjs/common';
-import { UserGuard } from './admin.guard';
+import { AdminGuard } from './admin.guard';
 
-describe('UserGuard', () => {
-  let guard: UserGuard;
+describe('AdminGuard', () => {
+  let guard: AdminGuard;
 
   beforeEach(() => {
-    guard = new UserGuard();
+    guard = new AdminGuard();
   });
 
-  function criarContextoFalso(roleDoUsuario?: string): ExecutionContext {
+  function criarContextoFalso(roleUser?: string): ExecutionContext {
     return {
       switchToHttp: () => ({
         getRequest: () => ({
-          admin: roleDoUsuario ? { role: roleDoUsuario } : undefined,
+          admin: roleUser ? { role: roleUser } : undefined,
         }),
       }),
       

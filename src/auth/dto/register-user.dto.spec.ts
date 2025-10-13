@@ -1,15 +1,15 @@
 import { validate } from 'class-validator';
-import { Role } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 import { RegisterUserDto } from './register.dto';
 
 describe('RegisterUserDto (validação real)', () => {
   it('deve ser válido com dados corretos', async () => {
     const dto = new RegisterUserDto();
-    dto.nome = 'Jefferson';
+    dto.name = 'Jefferson';
     dto.email = 'jefferson@gmail.com';
     dto.password = 'senha123';
-    dto.corporacaoId = 'corp123';
-    dto.role = Role.COMUM;
+    dto.corporationId = 'corp123';
+    dto.role = UserRole.COMMON;
 
     const errors = await validate(dto);
 
@@ -18,11 +18,11 @@ describe('RegisterUserDto (validação real)', () => {
 
   it('deve falhar se email for inválido', async () => {
     const dto = new RegisterUserDto();
-    dto.nome = 'Jefferson';
+    dto.name = 'Jefferson';
     dto.email = 'email-invalido';
     dto.password = 'senha123';
-    dto.corporacaoId = 'corp123';
-    dto.role = Role.COMUM;
+    dto.corporationId = 'corp123';
+    dto.role = UserRole.COMMON;
 
     const errors = await validate(dto);
 
@@ -30,28 +30,28 @@ describe('RegisterUserDto (validação real)', () => {
     expect(errors[0].constraints).toHaveProperty('isEmail');
   });
 
-  it('não deve exigir corporacaoId se role for ADMIN', async () => {
+  it('não deve exigir.corporationId se role for ADMIN', async () => {
     const dto = new RegisterUserDto();
-    dto.nome = 'Jefferson';
+    dto.name = 'Jefferson';
     dto.email = 'jefferson@gmail.com';
     dto.password = 'senha123';
-    dto.role = Role.ADMIN;
+    dto.role = UserRole.ADMIN;
 
     const errors = await validate(dto);
 
-    expect(errors.find(e => e.property === 'corporacaoId')).toBeUndefined();
+    expect(errors.find(e => e.property === 'corporationId')).toBeUndefined();
   });
 
-  it('deve exigir corporacaoId se role for COMUM', async () => {
+  it('deve exigir corporationId se role for COMMON', async () => {
     const dto = new RegisterUserDto();
-    dto.nome = 'Jefferson';
+    dto.name = 'Jefferson';
     dto.email = 'jefferson@gmail.com';
     dto.password = 'senha123';
-    dto.role = Role.COMUM;
+    dto.role = UserRole.COMMON;
 
     const errors = await validate(dto);
 
-    expect(errors.find(e => e.property === 'corporacaoId')).toBeDefined();
+    expect(errors.find(e => e.property === 'corporationId')).toBeDefined();
   });
 })
 
@@ -59,28 +59,28 @@ describe('RegisterUserDto (mockado)', () => {
   it('deve ter todas as propriedades definidas', () => {
     const dto = new RegisterUserDto();
 
-    expect(dto).toHaveProperty('nome');
+    expect(dto).toHaveProperty('name');
     expect(dto).toHaveProperty('email');
     expect(dto).toHaveProperty('password');
-    expect(dto).toHaveProperty('corporacaoId');
+    expect(dto).toHaveProperty('corporationId');
     expect(dto).toHaveProperty('role');
   });
 
   it('deve permitir atribuição de valores', () => {
     const dto = new RegisterUserDto();
-    dto.nome = 'Jefferson';
+    dto.name = 'Jefferson';
     dto.email = 'jefferson@gmail.com';
     dto.password = 'senha123';
-    dto.corporacaoId = 'corp123';
-    dto.role = Role.GESTOR;
+    dto.corporationId = 'corp123';
+    dto.role = UserRole.MANAGER;
 
-    expect(dto.nome).toBe('Jefferson');
-    expect(dto.role).toBe(Role.GESTOR);
+    expect(dto.name).toBe('Jefferson');
+    expect(dto.role).toBe(UserRole.MANAGER);
   });
 
   it('deve iniciar propriedades como undefined', () => {
     const dto = new RegisterUserDto();
-    expect(dto.nome).toBeUndefined();
+    expect(dto.name).toBeUndefined();
     expect(dto.role).toBeUndefined();
   });
 });

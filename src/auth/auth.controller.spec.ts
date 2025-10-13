@@ -3,7 +3,7 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/register.dto';
-import { Role } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 
 describe('AuthController', () => {
   let authController: AuthController;
@@ -57,18 +57,18 @@ describe('AuthController', () => {
   describe('registerUser', () => {
     it('deve chamar authService.registerUser e retornar o resultado', async () => {
       const registerDto: RegisterUserDto = {
-        nome: 'User Test',
+        name: 'User Test',
         email: 'user@example.com',
         password: 'password123',
-        role: Role.COMUM,
-        corporacaoId: "1",
+        role: UserRole.COMMON,
+        corporationId: "1",
       };
 
       const createdUser = {
         id: 1,
-        nome: 'User Test',
+        name: 'User Test',
         email: 'user@example.com',
-        role: Role.COMUM,
+        role: UserRole.COMMON,
       };
 
       mockAuthService.registerUser.mockResolvedValue(createdUser);

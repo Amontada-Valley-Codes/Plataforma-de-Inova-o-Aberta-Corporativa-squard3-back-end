@@ -1,11 +1,11 @@
 
 import { Test, TestingModule } from '@nestjs/testing';
-import { EmpresasModule } from './empresas.module';
+import { EnterpriseModule } from './enterprise.module';
 
-describe('EmpresasModule', () => {
+describe('EnterpriseModule', () => {
   it('deve compilar o módulo sem erros', async () => {
     const module: TestingModule = await Test.createTestingModule({
-      imports: [EmpresasModule],
+      imports: [EnterpriseModule],
     }).compile();
 
     expect(module).toBeDefined();
@@ -13,7 +13,7 @@ describe('EmpresasModule', () => {
 
   it('deve ter as dependências configuradas corretamente', async () => {
     const module: TestingModule = await Test.createTestingModule({
-      imports: [EmpresasModule],
+      imports: [EnterpriseModule],
     }).compile();
 
     const app = module.createNestApplication();

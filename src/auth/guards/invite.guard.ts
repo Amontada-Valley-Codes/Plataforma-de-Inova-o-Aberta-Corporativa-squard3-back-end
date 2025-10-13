@@ -1,5 +1,5 @@
 import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@nestjs/common';
-import { Role } from '@prisma/client'
+import { UserRole } from '@prisma/client'
 
 @Injectable()
 export class InviteRoleGuard implements CanActivate {
@@ -10,15 +10,17 @@ export class InviteRoleGuard implements CanActivate {
         const body = request.body; // Corpo da requisição
         
         // 1. Obtém os papéis
-        const inviterRole: Role = user.role;
-        const invitedRole: Role = body.role; // Papel que está sendo convidado (do body)
+        const inviterRole: UserRole = user.role;
+        const invitedRole: UserRole = body.role; // Papel que está sendo convidado (do body)
 
         // 2. Define as regras de permissão
-        const permissions: { [key in Role]: Role[] } = {
-            [Role.ADMIN]: [Role.COMUM, Role.AVALIADOR, Role.GESTOR, Role.ADMIN],
-            [Role.GESTOR]: [Role.COMUM, Role.AVALIADOR],
-            [Role.AVALIADOR]: [], // Não pode convidar ninguém
-            [Role.COMUM]: [], // Não pode convidar ninguém
+        const permissions: { [key in UserRole]: UserRole[] } = {
+            [UserRole.ADMIN]: [UserRole.COMMON, UserRole.EVALUATOR, UserRole.MANAGER, UserRole.ADMIN,UserRole.STARTUP_MEMBER],
+            [UserRole.MANAGER]: [UserRole.COMMON, UserRole.EVALUATOR],
+            [UserRole.EVALUATOR]: [], // Não pode convidar ninguém
+            [UserRole.COMMON]: [], // Não pode convidar ninguém
+            [UserRole.STARTUP_MEMBER]: [], // Não pode convidar ninguém
+            
         };
 
         // 3. Verifica se o papel convidado está na lista de permissões do papel logado

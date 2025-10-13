@@ -1,19 +1,18 @@
 import { ExecutionContext } from '@nestjs/common';
-import { UserGuard } from './avaliador.guard';
+import { ManagerGuard } from './manager.guard';
 
-
-describe('UserGuard', () => {
-  let guard: UserGuard;
+describe('ManagerGuard', () => {
+  let guard: ManagerGuard;
 
   beforeEach(() => {
-    guard = new UserGuard();
+    guard = new ManagerGuard();
   });
 
-  function criarContextoSimulado(roleDoUsuario?: string): ExecutionContext {
+  function criarContextoSimulado(roleUser?: string): ExecutionContext {
     return {
       switchToHttp: () => ({
         getRequest: () => ({
-          avaliador: roleDoUsuario ? { role: roleDoUsuario } : undefined,
+          manager: roleUser ? { role: roleUser } : undefined,
         }),
       }),
       switchToRpc: jest.fn(),
@@ -26,19 +25,19 @@ describe('UserGuard', () => {
     } as unknown as ExecutionContext;
   }
 
-  it('deve permitir acesso se o avaliador tiver role AVALIADOR', () => {
-    const contexto = criarContextoSimulado('AVALIADOR');
+  it('deve permitir acesso se o manager tiver role MANAGER', () => {
+    const contexto = criarContextoSimulado('MANAGER');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(true);
   });
 
-  it('deve negar acesso se o avaliador tiver outro role', () => {
+  it('deve negar acesso se o manager tiver outro role', () => {
     const contexto = criarContextoSimulado('ADMIN');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(false);
   });
 
-  it('deve negar acesso se o avaliador não estiver presente na requisição', () => {
+  it('deve negar acesso se não houver manager na requisição', () => {
     const contexto = criarContextoSimulado(undefined);
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(false);

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { DashboardController } from './dashboard.controller';
-import { DesafiosModule } from '../desafios/desafios.module';
-import { EmpresasModule } from '../empresas/empresas.module';
+import { ChallengesModule } from '../challenges/challenges.module';
+import { EnterpriseModule } from '../enterprise/enterprise.module';
 
 @Module({
-  imports:[DesafiosModule,EmpresasModule],
+  imports:[ChallengesModule,EnterpriseModule],
   controllers: [DashboardController]
 })
 export class DashboardModule {}

@@ -22,7 +22,7 @@ Antes de começar, você precisa ter instalado:
 
 ### 1. Clonar o repositório  
 ```bash
-git clone https://github.com/liandersonDesen/plataforma-inovacao.git
+git clone https://github.com/liandersonDesen/Plataforma-de-Inova-o-Aberta-Corporativa.git
 cd plataforma-inovacao
 ```
 
@@ -82,7 +82,7 @@ npm run test:e2e
 ## 📌 Resumo rápido (para quem só quer rodar)  
 
 ```bash
-git clone https://github.com/liandersonDesen/plataforma-inovacao.git
+git clone https://github.com/liandersonDesen/Plataforma-de-Inova-o-Aberta-Corporativa.git
 cd plataforma-inovacao
 cp .env.example .env
 npm install

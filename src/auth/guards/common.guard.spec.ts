@@ -1,18 +1,18 @@
 import { ExecutionContext } from '@nestjs/common';
-import { UserGuard } from './comun.guard';
+import { CommonGuard } from './common.guard';
 
-describe('UserGuard', () => {
-  let guard: UserGuard;
+describe('CommonGuard', () => {
+  let guard: CommonGuard;
 
   beforeEach(() => {
-    guard = new UserGuard();
+    guard = new CommonGuard();
   });
 
-  function criarContextoSimulado(roleDoUsuario?: string): ExecutionContext {
+  function criarContextoSimulado(roleUser?: string): ExecutionContext {
     return {
       switchToHttp: () => ({
         getRequest: () => ({
-          comum: roleDoUsuario ? { role: roleDoUsuario } : undefined,
+          common: roleUser ? { role: roleUser } : undefined,
         }),
       }),
       switchToRpc: jest.fn(),
@@ -25,8 +25,8 @@ describe('UserGuard', () => {
     } as unknown as ExecutionContext;
   }
 
-  it('deve permitir acesso se o usuário tiver o role COMUM', () => {
-    const contexto = criarContextoSimulado('COMUM');
+  it('deve permitir acesso se o usuário tiver o role COMMON', () => {
+    const contexto = criarContextoSimulado('COMMON');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(true);
   });

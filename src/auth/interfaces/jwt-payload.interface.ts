@@ -2,5 +2,5 @@ export interface JwtPayload {
     sub: string
     email: string
     role: string
-    corporacaoId: string
+    corporationId: string
 }

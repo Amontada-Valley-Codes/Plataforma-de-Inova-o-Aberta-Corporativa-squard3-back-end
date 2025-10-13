@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { StartupsController } from './startups.controller';
 import { StartupsService } from './startups.service';
-import { Estagio } from '@prisma/client';
+import { MaturityStage } from '@prisma/client';
 
 const mockStartupsService = {
   findAll: jest.fn(),
@@ -40,21 +40,21 @@ describe('StartupsController', () => {
         'IA',
         'Finanças',
         'Automação',
-        Estagio.IDEACAO,
+        MaturityStage.IDEATION,
       );
 
       expect(service.findAll).toHaveBeenCalledWith({
-        tecnologia: 'IA',
-        setor: 'Finanças',
-        problema: 'Automação',
-        estagio: Estagio.IDEACAO,
+        technologies: 'IA',
+        sector: 'Finanças',
+        problemsSolved: 'Automação',
+        MaturityStage: MaturityStage.IDEATION,
       });
       expect(response).toEqual(result);
     });
   });
 
   describe('findName', () => {
-    it('deve chamar service.findByName com o nome correto', async () => {
+    it('deve chamar service.findByName com o name correto', async () => {
       const result = { id: 2, name: 'Startup Y' };
       (service.findByName as jest.Mock).mockResolvedValue(result);
 

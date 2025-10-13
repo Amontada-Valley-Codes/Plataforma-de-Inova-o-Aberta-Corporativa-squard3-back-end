@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from './prisma/prisma.module';
-import { DesafiosModule } from './desafios/desafios.module';
+import { ChallengesModule } from './challenges/challenges.module';
 import { AuthModule } from './auth/auth.module';
-import { EmpresasModule } from './empresas/empresas.module';
+import { EnterpriseModule } from './enterprise/enterprise.module';
 import { InviteModule } from './invite/invite.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -34,7 +34,8 @@ import { VotesModule } from './votes/votes.module';
         },
       }),
       inject: [ConfigService],
-    }), PrismaModule, AuthModule, EmpresasModule, InviteModule,StartupsModule, DashboardModule, UserModule, DesafiosModule, CommentsModule, VotesModule],
+
+    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule],
   controllers: [],
   providers: [],
 })

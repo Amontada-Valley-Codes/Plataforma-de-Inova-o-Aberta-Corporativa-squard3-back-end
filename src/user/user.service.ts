@@ -17,11 +17,11 @@ export class UserService {
         const password = process.env.ADMIN_INITIAL_PASSWORD;
         if (admin && password) {
             const hashedpassword = await bcrypt.hash(password, 10)
-            const criado = await this.prisma.usuario.upsert({
+            const criado = await this.prisma.user.upsert({
                 where: { email: admin },
                 update: {},
                 create: {
-                    nome: "Ninna Hub",
+                    name: "Ninna Hub",
                     email: admin,
                     password: hashedpassword,
                     role: 'ADMIN',

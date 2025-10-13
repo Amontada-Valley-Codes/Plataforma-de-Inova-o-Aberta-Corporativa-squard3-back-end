@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { DesafiosModule } from './desafios.module';
-import { DesafiosService } from './desafios.service';
-import { DesafiosController } from './desafios.controller';
+import { ChallengesModule } from './challenges.module';
+import { ChallengesService } from './challenges.service';
+import { ChallengesController } from './challenges.controller';
 import { PrismaService } from '../prisma/prisma.service';
 
-describe('DesafiosModule', () => {
+describe('ChallengesModule', () => {
   let module: TestingModule;
 
   beforeEach(async () => {
     module = await Test.createTestingModule({
-      imports: [DesafiosModule],
+      imports: [ChallengesModule],
     }).compile();
   });
 
@@ -17,14 +17,14 @@ describe('DesafiosModule', () => {
     expect(module).toBeDefined();
   });
 
-  it('deve ter DesafiosService registrado', () => {
-    const service = module.get<DesafiosService>(DesafiosService);
-    expect(service).toBeInstanceOf(DesafiosService);
+  it('deve ter ChallengesService registrado', () => {
+    const service = module.get<ChallengesService>(ChallengesService);
+    expect(service).toBeInstanceOf(ChallengesService);
   });
 
-  it('deve ter DesafiosController registrado', () => {
-    const controller = module.get<DesafiosController>(DesafiosController);
-    expect(controller).toBeInstanceOf(DesafiosController);
+  it('deve ter ChallengesController registrado', () => {
+    const controller = module.get<ChallengesController>(ChallengesController);
+    expect(controller).toBeInstanceOf(ChallengesController);
   });
 
   it('deve ter PrismaService registrado', () => {

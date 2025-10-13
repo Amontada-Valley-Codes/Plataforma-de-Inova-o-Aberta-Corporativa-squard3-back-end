@@ -9,7 +9,7 @@ const mockInviteService = {
   generateInvite: jest.fn(),
 };
 
-const mockUser = { corporacaoId: 1 };
+const mockUser = { corporationId: 1 };
 
 const mockJwtAuthGuard = {
   canActivate: jest.fn((context: ExecutionContext) => true),
@@ -52,7 +52,7 @@ describe('InviteController', () => {
     expect(service.generateInvite).toHaveBeenCalledWith(
       body.email,
       body.role,
-      mockUser.corporacaoId,
+      mockUser.corporationId,
     );
   });
 

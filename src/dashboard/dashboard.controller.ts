@@ -1,16 +1,16 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GetUser } from '../decorators/user.decorator';
-import { DesafiosService } from '../desafios/desafios.service';
-import { EmpresasService } from '../empresas/empresas.service';
-import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { ChallengesService } from '../challenges/challenges.service';
+import { EnterpriseService } from '../enterprise/enterprise.service';
+import { jwtAuthGuard } from '../auth/jwt.guard';
 
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('dashboard')
 export class DashboardController {
-    constructor(private readonly desafiosService: DesafiosService , private readonly empresasService:EmpresasService) { }
+    constructor(private readonly challengesService: ChallengesService , private readonly enterpriseService:EnterpriseService) { }
 
     @Get()
     @ApiOperation({ 
@@ -23,10 +23,10 @@ export class DashboardController {
     @ApiResponse({ status: 401, description: 'Não autorizado. Token JWT ausente ou inválido.' })
     @ApiResponse({ status: 403, description: 'Acesso negado. Usuário não tem o nível (Role) de acesso necessário.' })
     async getDashboardMetrics(@GetUser() user: any) {
-        const estatisticas = await this.desafiosService.getEstatisticasDesafios(user.corporacaoId);
-        const empresa = await this.empresasService.pegarEmpresa(user.corporacaoId)
+        const estatisticas = await this.challengesService.getEstatisticasChallenges(user.corporationId);
+        const empresa = await this.enterpriseService.pegarEmpresa(user.corporationId)
         return {
-            desafios: estatisticas,
+            challenges: estatisticas,
             empresa: empresa
         }
     }

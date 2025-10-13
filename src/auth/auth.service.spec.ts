@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { UnauthorizedException, ConflictException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { Role } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 
 jest.mock('bcrypt');
 
@@ -15,11 +15,11 @@ describe('AuthService', () => {
 
   const mockUser = {
     id: 1,
-    nome: 'Teste',
+    name: 'Teste',
     email: 'test@example.com',
     password: 'hashed_password',
-    role: Role.COMUM,
-    corporacaoId: 123,
+    role: UserRole.COMMON,
+    corporationId: 123,
   };
 
   const mockJwtService = {
@@ -27,10 +27,13 @@ describe('AuthService', () => {
   };
 
   const mockPrismaService = {
-    usuario: {
+    user: {
       findUnique: jest.fn(),
       create: jest.fn(),
     },
+     corporation: {
+        findUnique: jest.fn(),
+    }
   };
 
   beforeEach(async () => {
@@ -53,18 +56,18 @@ describe('AuthService', () => {
 
   describe('validateUser', () => {
     it('deve retornar o usuário se email e senha forem válidos', async () => {
-      mockPrismaService.usuario.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       const result = await authService.validateUser('test@example.com', 'password');
       expect(result).toEqual(mockUser);
-      expect(mockPrismaService.usuario.findUnique).toHaveBeenCalledWith({
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
         where: { email: 'test@example.com' },
       });
     });
 
     it('deve lançar UnauthorizedException se o usuário não for encontrado', async () => {
-      mockPrismaService.usuario.findUnique.mockResolvedValue(null);
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
 
       await expect(authService.validateUser('notfound@example.com', 'pass')).rejects.toThrow(
         UnauthorizedException,
@@ -72,7 +75,7 @@ describe('AuthService', () => {
     });
 
     it('deve lançar UnauthorizedException se a senha não estiver definida', async () => {
-      mockPrismaService.usuario.findUnique.mockResolvedValue({ ...mockUser, password: null });
+      mockPrismaService.user.findUnique.mockResolvedValue({ ...mockUser, password: null });
 
       await expect(authService.validateUser('test@example.com', 'pass')).rejects.toThrow(
         UnauthorizedException,
@@ -80,7 +83,7 @@ describe('AuthService', () => {
     });
 
     it('deve lançar UnauthorizedException se a senha não bater', async () => {
-      mockPrismaService.usuario.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(authService.validateUser('test@example.com', 'wrongpass')).rejects.toThrow(
@@ -103,7 +106,7 @@ describe('AuthService', () => {
         userId: mockUser.id,
         email: mockUser.email,
         role: mockUser.role,
-        corporacaoId: mockUser.corporacaoId,
+        corporationId: mockUser.corporationId,
       });
       expect(result).toEqual({ access_token: 'fake_token' });
     });
@@ -112,36 +115,36 @@ describe('AuthService', () => {
   describe('registerUser', () => {
     it('deve criar e retornar novo usuário se email não existir', async () => {
       const dto = {
-        nome: 'Novo',
+        name: 'Novo',
         email: 'novo@example.com',
         password: 'senha123',
-        role: Role.COMUM,
-        corporacaoId: "456",
+        role: UserRole.COMMON,
+        corporationId: "456",
       };
 
-      mockPrismaService.usuario.findUnique.mockResolvedValue(null);
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_pass');
-      mockPrismaService.usuario.create.mockResolvedValue({
+      mockPrismaService.user.create.mockResolvedValue({
         id: 2,
-        nome: 'Novo',
+        name: 'Novo',
         email: 'novo@example.com',
-        role: Role.COMUM,
+        role: UserRole.COMMON,
       });
 
       const result = await authService.registerUser(dto);
 
       expect(bcrypt.hash).toHaveBeenCalledWith('senha123', 10);
-      expect(mockPrismaService.usuario.create).toHaveBeenCalledWith({
+      expect(mockPrismaService.user.create).toHaveBeenCalledWith({
         data: {
-          nome: dto.nome,
+          name: dto.name,
           email: dto.email,
           password: 'hashed_pass',
-          corporacaoId: dto.corporacaoId,
+          corporationId: dto.corporationId,
           role: dto.role,
         },
         select: {
           id: true,
-          nome: true,
+          name: true,
           email: true,
           role: true,
         },
@@ -149,22 +152,22 @@ describe('AuthService', () => {
 
       expect(result).toEqual({
         id: 2,
-        nome: 'Novo',
+        name: 'Novo',
         email: 'novo@example.com',
-        role: Role.COMUM,
+        role: UserRole.COMMON,
       });
     });
 
     it('deve lançar ConflictException se o email já estiver em uso', async () => {
-      mockPrismaService.usuario.findUnique.mockResolvedValue(mockUser);
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
       await expect(
         authService.registerUser({
-          nome: 'Teste',
+          name: 'Teste',
           email: 'test@example.com',
           password: 'pass',
-          role: Role.COMUM,
-          corporacaoId: "1",
+          role: UserRole.COMMON,
+          corporationId: "1",
         }),
       ).rejects.toThrow(ConflictException);
     });

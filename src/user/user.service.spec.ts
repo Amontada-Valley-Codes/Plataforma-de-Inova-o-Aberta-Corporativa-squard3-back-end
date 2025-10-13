@@ -18,7 +18,7 @@ describe('UserService', () => {
     process.env = { ...OLD_ENV };
 
     prismaMock = {
-      usuario: {
+      user: {
         upsert: jest.fn().mockResolvedValue({ id: 1, email: 'admin@test.com' }),
       },
     };
@@ -57,11 +57,11 @@ describe('UserService', () => {
     await service.Seed();
 
     expect(bcrypt.hash).toHaveBeenCalledWith('123456', 10);
-    expect(prismaMock.usuario.upsert).toHaveBeenCalledWith({
+    expect(prismaMock.user.upsert).toHaveBeenCalledWith({
       where: { email: 'admin@test.com' },
       update: {},
       create: {
-        nome: 'Ninna Hub',
+        name: 'Ninna Hub',
         email: 'admin@test.com',
         password: 'hashedPassword',
         role: 'ADMIN',
@@ -77,7 +77,7 @@ describe('UserService', () => {
 
     await service.Seed();
 
-    expect(prismaMock.usuario.upsert).not.toHaveBeenCalled();
+    expect(prismaMock.user.upsert).not.toHaveBeenCalled();
     expect(console.log).not.toHaveBeenCalled();
   });
 
@@ -87,7 +87,7 @@ describe('UserService', () => {
 
     await service.Seed();
 
-    expect(prismaMock.usuario.upsert).not.toHaveBeenCalled();
+    expect(prismaMock.user.upsert).not.toHaveBeenCalled();
     expect(console.log).not.toHaveBeenCalled();
   });
 
@@ -97,7 +97,7 @@ describe('UserService', () => {
 
     await service.Seed();
 
-    expect(prismaMock.usuario.upsert).not.toHaveBeenCalled();
+    expect(prismaMock.user.upsert).not.toHaveBeenCalled();
     expect(console.log).not.toHaveBeenCalled();
   });
 });
