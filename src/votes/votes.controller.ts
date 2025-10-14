@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { VotesService } from './votes.service';
 import { CreateVoteDto } from './dto/create-vote.dto';
-import { GetUser } from 'src/decorators/user.decorator';
+import { GetUser } from '../decorators/user.decorator';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('votes')

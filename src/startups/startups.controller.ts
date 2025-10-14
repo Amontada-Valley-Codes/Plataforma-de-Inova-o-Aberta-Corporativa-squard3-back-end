@@ -7,7 +7,7 @@ import { CreateStartupDto } from './dto/create-startup.dto';
 import { UpdateStartupStatusDto } from './dto/update-startup-status.dto';
 
 import { jwtAuthGuard } from '../auth/jwt.guard';
-import { AdminGuard } from 'src/auth/guards/admin.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
 
 
 @Controller('startups')

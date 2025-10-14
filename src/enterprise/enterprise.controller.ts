@@ -1,6 +1,5 @@
 import { BadRequestException, Body, Controller, Get, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { EnterpriseService } from './enterprise.service';
-import { CreateEnterpriseDto } from './dto/create-enterprise.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GetUser } from '../decorators/user.decorator';
 import { jwtAuthGuard } from '../auth/jwt.guard';

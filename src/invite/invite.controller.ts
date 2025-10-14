@@ -5,8 +5,6 @@ import { CreateUserInviteDto } from './dto/invite.dto';
 import { GetUser } from '../decorators/user.decorator';
 import { jwtAuthGuard } from '../auth/jwt.guard';
 import { InviteRoleGuard } from '../auth/guards/invite.guard';
-import { IsEmail } from 'class-validator';
-import { UserRole } from '@prisma/client';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard, InviteRoleGuard)
