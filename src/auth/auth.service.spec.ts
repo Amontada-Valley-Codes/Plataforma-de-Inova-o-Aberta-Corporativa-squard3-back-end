@@ -2,10 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthService } from './auth.service';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
-import { UnauthorizedException, ConflictException } from '@nestjs/common';
+import { UnauthorizedException, ConflictException, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UserRole } from '@prisma/client';
 
+// Mock global do bcrypt
 jest.mock('bcrypt');
 
 describe('AuthService', () => {
@@ -31,9 +32,9 @@ describe('AuthService', () => {
       findUnique: jest.fn(),
       create: jest.fn(),
     },
-     corporation: {
-        findUnique: jest.fn(),
-    }
+    corporation: {
+      findUnique: jest.fn(),
+    },
   };
 
   beforeEach(async () => {
@@ -69,26 +70,26 @@ describe('AuthService', () => {
     it('deve lançar UnauthorizedException se o usuário não for encontrado', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
 
-      await expect(authService.validateUser('notfound@example.com', 'pass')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(
+        authService.validateUser('notfound@example.com', 'pass'),
+      ).rejects.toThrow(UnauthorizedException);
     });
 
     it('deve lançar UnauthorizedException se a senha não estiver definida', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue({ ...mockUser, password: null });
 
-      await expect(authService.validateUser('test@example.com', 'pass')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(
+        authService.validateUser('test@example.com', 'pass'),
+      ).rejects.toThrow(UnauthorizedException);
     });
 
     it('deve lançar UnauthorizedException se a senha não bater', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-      await expect(authService.validateUser('test@example.com', 'wrongpass')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(
+        authService.validateUser('test@example.com', 'wrongpass'),
+      ).rejects.toThrow(UnauthorizedException);
     });
   });
 
@@ -119,8 +120,11 @@ describe('AuthService', () => {
         email: 'novo@example.com',
         password: 'senha123',
         role: UserRole.COMMON,
-        corporationId: "456",
+        corporationId: '456',
       };
+
+      // ✅ Mocka que a corporação existe
+      mockPrismaService.corporation.findUnique.mockResolvedValue({ id: 456 });
 
       mockPrismaService.user.findUnique.mockResolvedValue(null);
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_pass');
@@ -159,6 +163,9 @@ describe('AuthService', () => {
     });
 
     it('deve lançar ConflictException se o email já estiver em uso', async () => {
+      // ✅ Mocka que a corporação existe
+      mockPrismaService.corporation.findUnique.mockResolvedValue({ id: 1 });
+
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
       await expect(
@@ -167,9 +174,23 @@ describe('AuthService', () => {
           email: 'test@example.com',
           password: 'pass',
           role: UserRole.COMMON,
-          corporationId: "1",
+          corporationId: '1',
         }),
       ).rejects.toThrow(ConflictException);
+    });
+
+    it('deve lançar NotFoundException se a corporação não existir', async () => {
+      mockPrismaService.corporation.findUnique.mockResolvedValue(null);
+
+      await expect(
+        authService.registerUser({
+          name: 'Erro',
+          email: 'erro@example.com',
+          password: 'senha',
+          role: UserRole.COMMON,
+          corporationId: '999',
+        }),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });
