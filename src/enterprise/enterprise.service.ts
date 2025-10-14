@@ -24,4 +24,8 @@ export class EnterpriseService {
     async pegarEmpresa(id: string) {
         return this.prisma.corporation.findUnique({ where: { id } })
     }
+    
+  async countTotalCorporations() {
+    return this.prisma.corporation.count();
+  }
 }
