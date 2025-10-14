@@ -10,6 +10,7 @@ import { StartupsModule } from './startups/startups.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { UserModule } from './user/user.module';
 import { CommentsModule } from './comments/comments.module';
+import { VotesModule } from './votes/votes.module';
 
 @Module({
   imports: [
@@ -33,7 +34,8 @@ import { CommentsModule } from './comments/comments.module';
         },
       }),
       inject: [ConfigService],
-    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule],
+
+    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule],
   controllers: [],
   providers: [],
 })
