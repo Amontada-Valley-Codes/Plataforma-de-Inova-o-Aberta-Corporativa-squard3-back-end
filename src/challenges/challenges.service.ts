@@ -22,6 +22,14 @@ export class ChallengesService {
     return await this.prisma.challenge.findMany({
       where: { corporationId },
       orderBy: { endDate: 'asc' },
+      include:{
+        corporation:{
+          select:{
+            legalName:true,
+            logo:true
+          }
+        }
+      }
     })
   }
 
