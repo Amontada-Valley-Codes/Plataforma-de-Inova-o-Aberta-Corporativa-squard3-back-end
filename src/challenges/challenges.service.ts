@@ -120,7 +120,8 @@ export class ChallengesService {
       select: {
         id: true,
         name: true,
-        theme: true,
+        sector: true,
+        description:true,
         endDate: true,
         corporation: {
           select: { legalName: true },
