@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { EnterpriseService } from './enterprise.service';
 import { CreateEnterpriseDto } from './dto/create-enterprise.dto';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
@@ -68,5 +68,10 @@ export class EnterpriseController {
     @ApiResponse({ status: 400, description: "Dados inválidos" })
     async listarEmpresa(@GetUser() user: any) {
         return this.enterpriseService.pegarEmpresa(user.corporationId)
+    }
+
+    @Delete(':id')
+    async removeEnterprise(@Param('id') id: string) {
+        return this.enterpriseService.deleteEnterprise(id)
     }
 }

@@ -26,11 +26,12 @@ model Challenge {
   name          String
   startDate     DateTime
   endDate       DateTime
-  theme         String
+  sector challengeSector
+  description         String
   publishOption PublishOption
 
   corporationId String
-  corporation   Corporation @relation(fields: [corporationId], references: [id])
+  corporation   Corporation @relation(fields: [corporationId], references: [id], onDelete: Cascade)
 
   status FunnelStage @default(GENERATION)
 
@@ -38,6 +39,13 @@ model Challenge {
   comments    Comment[]
   votes       Vote[]
   evaluations Evaluation[]
+}
+enum challengeSector {
+  HEALTH
+  EDUCATION
+  TECHNOLOGY
+  FINANCIAL
+  SALES
 }
 
 enum PublishOption {
@@ -111,10 +119,10 @@ model User {
   role     UserRole @default(COMMON)
 
   corporationId String?
-  corporation   Corporation? @relation(fields: [corporationId], references: [id])
+  corporation   Corporation? @relation(fields: [corporationId], references: [id], onDelete: Cascade)
 
   startupId String?
-  startup   Startup? @relation(fields: [startupId], references: [id])
+  startup   Startup? @relation(fields: [startupId], references: [id], onDelete: Cascade)
 
   comments    Comment[]
   votes       Vote[]
@@ -135,10 +143,10 @@ model Connection {
   createdAt DateTime         @default(now())
 
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 
   startupId String
-  startup   Startup @relation(fields: [startupId], references: [id])
+  startup   Startup @relation(fields: [startupId], references: [id], onDelete: Cascade)
 
   @@unique([challengeId, startupId])
 }
@@ -155,10 +163,10 @@ model Comment {
   createdAt DateTime @default(now())
 
   userId String
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 }
 
 model Vote {
@@ -166,10 +174,10 @@ model Vote {
   createdAt DateTime @default(now())
 
   userId String
-  user   User   @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 
   @@unique([userId, challengeId])
 }
@@ -181,8 +189,8 @@ model Evaluation {
   feedback String?
 
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 
   evaluatorId String
-  evaluator   User   @relation(fields: [evaluatorId], references: [id])
+  evaluator   User   @relation(fields: [evaluatorId], references: [id], onDelete: Cascade)
 }

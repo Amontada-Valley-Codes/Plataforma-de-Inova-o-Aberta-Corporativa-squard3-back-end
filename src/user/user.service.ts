@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt'
+import { UserRole } from '@prisma/client';
 
 
 @Injectable()
@@ -32,5 +33,9 @@ export class UserService {
             }
         }
     }
+    async countCOMUN() {
+        return this.prisma.user.count({
+          where: { role: UserRole.COMMON },
+        });
+      }
 }
-

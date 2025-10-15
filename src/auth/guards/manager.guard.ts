@@ -5,7 +5,7 @@ export class ManagerGuard implements CanActivate {
 
     canActivate(context: ExecutionContext):boolean {
         const request = context.switchToHttp().getRequest();
-        const user = request.manager;
+        const user = request.user;
         return user?.role === 'MANAGER'
     }
 }

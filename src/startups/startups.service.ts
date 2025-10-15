@@ -189,4 +189,14 @@ export class StartupsService {
       }
     });
   }
+  async countTotalStartups() {
+    return this.prisma.startup.count();
+  }
+
+  async countStartupsByArea() {
+    return this.prisma.startup.groupBy({
+      by: ['areaOfExpertise'],
+      _count: { id: true },
+    });
+  }
 }

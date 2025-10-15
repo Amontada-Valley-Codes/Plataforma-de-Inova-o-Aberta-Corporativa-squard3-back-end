@@ -5,7 +5,7 @@ export class EvaluatorGuard implements CanActivate {
 
     canActivate(context: ExecutionContext):boolean {
         const request = context.switchToHttp().getRequest();
-        const user = request.evaluator;
+        const user = request.user;
         return user?.role === 'EVALUATOR'
     }
 }
