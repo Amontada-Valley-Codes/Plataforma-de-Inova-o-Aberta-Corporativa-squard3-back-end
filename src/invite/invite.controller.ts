@@ -6,13 +6,15 @@ import { GetUser } from '../decorators/user.decorator';
 import { jwtAuthGuard } from '../auth/jwt.guard';
 import { InviteRoleGuard } from '../auth/guards/invite.guard';
 import { InviteValidationResponse } from './dto/inviteReponse.dto';
+import { Public } from 'src/decorators/public.decorator';
 
 @ApiBearerAuth()
-@UseGuards(jwtAuthGuard, InviteRoleGuard)
+@UseGuards(jwtAuthGuard)
 @Controller('invite')
 export class InviteController {
     constructor(private readonly inviteService: InviteService) { }
 
+    @UseGuards(InviteRoleGuard)
     @Post()
     @ApiOperation({ summary: "Cadastrar um novo usuário por convite" })
     @ApiResponse({ status: 201, description: "Usuário cadastrado com sucesso" })
@@ -25,6 +27,7 @@ export class InviteController {
         return this.inviteService.generateInvite(body.email, body.role, user.corporationId);
     }
 
+    @Public()
     @Get('validate')
     @ApiOperation({ 
         summary: 'Valida um token de convite de registro',
