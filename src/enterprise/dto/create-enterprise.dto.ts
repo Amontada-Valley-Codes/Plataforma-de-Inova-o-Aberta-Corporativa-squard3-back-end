@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Expose, Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, IsOptional, IsUrl } from 'class-validator';
 
 export class CreateEnterpriseDto {
@@ -8,6 +9,7 @@ export class CreateEnterpriseDto {
   })
   @IsNotEmpty()
   @IsString()
+  @Expose()
   cnpj: string;
 
   @ApiProperty({
@@ -16,6 +18,7 @@ export class CreateEnterpriseDto {
   })
   @IsNotEmpty()
   @IsString()
+  @Expose()
   legalName: string;
 
   @ApiProperty({
@@ -25,6 +28,7 @@ export class CreateEnterpriseDto {
   })
   @IsOptional()
   @IsString()
+  @Expose()
   tradingName?: string;
 
   @ApiProperty({
@@ -33,11 +37,23 @@ export class CreateEnterpriseDto {
   })
   @IsNotEmpty()
   @IsString()
+  @Expose()
+  @Transform(({ value }) => {
+    if (!value) return null
+
+    const date = new Date(value)
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+
+    return `${year}-${month}-${day}`
+  })
   foundationDate?: string
 
   @ApiProperty({ example: "http://luarDoSertao.com/logo.png", description: "logo do lugar" })
   @IsString({ message: "O link da logo deve ser uma string" })
   @IsUrl({}, { message: "A logo deve ser uma  url" })
+  @Expose()
   logo: string
 
 
@@ -47,6 +63,7 @@ export class CreateEnterpriseDto {
   })
   @IsNotEmpty()
   @IsString()
+  @Expose()
   mainAddress: string;
 
   @ApiProperty({
@@ -55,6 +72,7 @@ export class CreateEnterpriseDto {
   })
   @IsNotEmpty()
   @IsString()
+  @Expose()
   sector: string;
 
   @ApiProperty({
@@ -63,6 +81,7 @@ export class CreateEnterpriseDto {
   })
   @IsNotEmpty()
   @IsString()
+  @Expose()
   size: string;
 
   @ApiProperty({
@@ -72,6 +91,7 @@ export class CreateEnterpriseDto {
   })
   @IsOptional()
   @IsString()
+  @Expose()
   mainPhone?: string;
 
   @ApiProperty({
@@ -81,6 +101,7 @@ export class CreateEnterpriseDto {
   })
   @IsOptional()
   @IsString()
+  @Expose()
   generalEmail?: string;
 
   @ApiProperty({
@@ -90,5 +111,6 @@ export class CreateEnterpriseDto {
   })
   @IsOptional()
   @IsString()
+  @Expose()
   website?: string;
 }
