@@ -25,7 +25,7 @@ export class ChallengesService {
       include:{
         corporation:{
           select:{
-            legalName:true,
+            tradingName:true,
             logo:true
           }
         }
