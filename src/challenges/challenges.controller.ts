@@ -30,7 +30,8 @@ export class ChallengesController {
     const endDate = dto.endDate
     const challenge = { ...dto, endDate, startDate }
 
-    const response = this.challengesService.create(challenge, user.corporationId,user.sub)
+    console.log(user)
+    const response = this.challengesService.create(challenge, user.corporationId)
     return plainToInstance(ChallengeResponseDto, response, {
       excludeExtraneousValues: true
     })

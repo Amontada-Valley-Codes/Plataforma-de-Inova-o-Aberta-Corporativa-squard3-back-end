@@ -8,7 +8,7 @@ import { Challenge, PublishOption, FunnelStage } from '@prisma/client';
 export class ChallengesService {
   constructor(private prisma: PrismaService) { }
 
-  async create(data: CreateChallengeDto, corporationId: string,userId:string) {
+  async create(data: CreateChallengeDto, corporationId: string) {
 
     return await this.prisma.challenge.create({
       data: {
@@ -18,8 +18,7 @@ export class ChallengesService {
         sector: data.sector,
         description: data.description,
         publishOption: data.publishOption,
-        corporationId,
-        userId
+        corporationId
       }
     })
   }
