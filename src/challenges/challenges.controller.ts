@@ -7,6 +7,7 @@ import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiRespo
 import { jwtAuthGuard } from '../auth/jwt.guard';
 import { PaginatedQueryDto, UpdateStatusDto } from './dto/pagined-challenge.dto';
 import { FunnelStage } from '@prisma/client';
+import { Public } from 'src/decorators/public.decorator';
 import { plainToInstance } from 'class-transformer';
 import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
 import { checkPrime } from 'crypto';
@@ -137,6 +138,7 @@ export class ChallengesController {
     }
   }
 
+  @Public()
   @Get('publicos')
   @ApiOperation({
     summary: 'Listar challenges públicos',
@@ -185,6 +187,7 @@ export class ChallengesController {
     summary: 'Atualizar challenge',
     description: 'Permite que gestores atualizem as informações de um challenge existente.'
   })
+  @UseGuards()
   @ApiResponse({ status: 200, description: 'Challenge atualizado com sucesso.' })
   @ApiResponse({ status: 404, description: 'Challenge não encontrado.' })
   update(@Param('id') id: string, @Body() dto: UpdateChallengeDto) {
