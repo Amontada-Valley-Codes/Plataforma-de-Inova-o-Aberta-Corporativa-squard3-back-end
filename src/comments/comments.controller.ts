@@ -15,7 +15,7 @@ export class CommentsController {
   @ApiResponse({ status: 201, description: 'Comentário criado com sucesso' })
   @ApiResponse({ status: 401, description: 'Não autorizado' })
   async create(@Body() dto: CreateCommentDto, @GetUser() user: any) {
-    return this.commentsService.create(dto, user.sub)
+    return this.commentsService.create(dto, user.userId)
   }
 
   @Get('challenge/:challengeId')
@@ -49,7 +49,7 @@ export class CommentsController {
   @ApiResponse({ status: 403, description: 'Proibido (Usuário não é o autor)' })
   @ApiResponse({ status: 404, description: 'Comentário não encontrado' })
   async update(@Param('id') id: string, @Body() dto: UpdateCommentDto, @GetUser() user: any) {
-    return this.commentsService.update(id, dto, user.sub);
+    return this.commentsService.update(id, dto, user.userId);
   }
 
   @Delete(':id')
@@ -60,6 +60,6 @@ export class CommentsController {
   @ApiResponse({ status: 403, description: 'Proibido (Usuário não é o autor)' })
   @ApiResponse({ status: 404, description: 'Comentário não encontrado' })
   async remove(@Param('id') id: string, @GetUser() user: any) {
-    return this.commentsService.remove(id, user.sub);
+    return this.commentsService.remove(id, user.userId);
   }
 }

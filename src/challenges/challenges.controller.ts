@@ -57,7 +57,6 @@ export class ChallengesController {
     const result: Record<string, FunnelResponseDto[]> = {};
 
     Object.entries(rawBoard).forEach(([status, challenges]) => {
-      // "challenges" precisa ser array antes de transformar
       result[status] = plainToInstance(FunnelResponseDto, challenges as any[], {
         excludeExtraneousValues: true,
       });

@@ -33,6 +33,7 @@ export class CommentsService {
           select: {
             id: true,
             name: true,
+            role:true
           },
         },
       },
