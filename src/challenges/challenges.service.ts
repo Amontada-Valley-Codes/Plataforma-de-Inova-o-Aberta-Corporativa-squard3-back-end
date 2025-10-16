@@ -8,11 +8,16 @@ import { Challenge, PublishOption, FunnelStage } from '@prisma/client';
 export class ChallengesService {
   constructor(private prisma: PrismaService) { }
 
-  async create(data: CreateChallengeDto,corporationId: string) {
+  async create(data: CreateChallengeDto, corporationId: string) {
 
     return await this.prisma.challenge.create({
       data: {
-        ...data,
+        name: data.name,
+        startDate: new Date(`${data.startDate}T00:00:00.000Z`),
+        endDate: new Date(`${data.endDate}T00:00:00.000Z`),
+        sector: data.sector,
+        description: data.description,
+        publishOption: data.publishOption,
         corporationId
       }
     })
@@ -60,7 +65,7 @@ export class ChallengesService {
 
       // 1. Defina as opções básicas (orderBy e where)
       const queryOptions: any = {
-        where: { status: status,corporationId:corporationId, },
+        where: { status: status, corporationId: corporationId, },
         orderBy: { startDate: 'asc' },
       };
 
@@ -96,7 +101,7 @@ export class ChallengesService {
     const challenges = await this.prisma.challenge.findMany({
       where: {
         status: status,
-        corporationId:corporationId,
+        corporationId: corporationId,
       },
       orderBy: { startDate: 'asc' },
       take: takeValue, // Quantos itens
@@ -120,8 +125,7 @@ export class ChallengesService {
       select: {
         id: true,
         name: true,
-        sector: true,
-        description:true,
+        description: true,
         endDate: true,
         corporation: {
           select: { legalName: true },
@@ -131,7 +135,7 @@ export class ChallengesService {
     })
   }
 
-  async findOne(id: string, details: boolean,corporationId: string): Promise<Challenge | null> {
+  async findOne(id: string, details: boolean, corporationId: string): Promise<Challenge | null> {
     const challenge = await this.prisma.challenge.findUnique({
       where: { id, corporationId },
       include: details ? {
@@ -161,12 +165,26 @@ export class ChallengesService {
 
   async update(id: string, data: UpdateChallengeDto) {
     try {
+      const findById = await this.prisma.challenge.findUnique({
+        where: { id }
+      })
+      if (!findById) throw new NotFoundException(`Challenge com ID: ${id} não encontrado`)
+
       return await this.prisma.challenge.update({
         where: { id },
-        data,
-      })
-    } catch {
-      throw new NotFoundException(`Challenge com ID: ${id} não encontrado`)
+        data: {
+          ...data,
+          ...(data.startDate && {
+            startDate: new Date(`${data.startDate}T00:00:00.000Z`),
+          }),
+          ...(data.endDate && {
+            endDate: new Date(`${data.endDate}T00:00:00.000Z`),
+          }),
+        },
+      });
+    } catch (error) {
+
+      console.log(error)
     }
   }
 
@@ -205,7 +223,7 @@ export class ChallengesService {
     } else {
       return this.prisma.challenge.count({
         where: {
-         corporationId,
+          corporationId,
           status: {
             not: FunnelStage.EXPERIMENTATION,
           },
@@ -214,7 +232,7 @@ export class ChallengesService {
     }
   }
 
-  async countVisibilidade(status: PublishOption,corporationId: string) {
+  async countVisibilidade(status: PublishOption, corporationId: string) {
     if (status == PublishOption.PUBLIC) {
       return this.prisma.challenge.count({
         where: {
@@ -236,10 +254,10 @@ export class ChallengesService {
     const [startupsConectadas, totalCriados, concluidos, pendentes, publicos, privados] = await Promise.all([
       this.contarStartupsConectadas(corporationId),
       this.countTotalCriados(corporationId),
-      this.countConcluidos(true,corporationId),
-      this.countConcluidos(false,corporationId),
-      this.countVisibilidade(PublishOption.PUBLIC,corporationId),
-      this.countVisibilidade(PublishOption.RESTRICTED,corporationId),
+      this.countConcluidos(true, corporationId),
+      this.countConcluidos(false, corporationId),
+      this.countVisibilidade(PublishOption.PUBLIC, corporationId),
+      this.countVisibilidade(PublishOption.RESTRICTED, corporationId),
     ]);
 
     return {
