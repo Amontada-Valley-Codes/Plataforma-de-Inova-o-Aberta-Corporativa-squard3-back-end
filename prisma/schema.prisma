@@ -35,6 +35,9 @@ model Challenge {
 
   status FunnelStage @default(GENERATION)
 
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   connections Connection[]
   comments    Comment[]
   votes       Vote[]
@@ -127,6 +130,7 @@ model User {
   comments    Comment[]
   votes       Vote[]
   evaluations Evaluation[]
+  challenges Challenge[]
 }
 
 enum UserRole {
