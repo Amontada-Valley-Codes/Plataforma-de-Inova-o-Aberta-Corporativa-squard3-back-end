@@ -24,8 +24,8 @@ enum FunnelStage {
 model Challenge {
   id            String        @id @default(uuid())
   name          String
-  startDate     DateTime
-  endDate       DateTime
+  startDate     DateTime      @db.Date
+  endDate       DateTime      @db.Date
   sector challengeSector
   description         String
   publishOption PublishOption
