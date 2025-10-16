@@ -34,8 +34,14 @@ export class EnterpriseResponseDto {
     })
     @Expose()
     @Transform(({ value }) => {
-        if (!value) return null;
-        return new Date(value).toISOString().split('T')[0];
+        if (!value) return null
+
+        const date = new Date(value)
+        const year = date.getFullYear()
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const day = String(date.getDate()).padStart(2, '0')
+
+        return `${day}-${month}-${year}`
     })
     foundationDate?: string;
 

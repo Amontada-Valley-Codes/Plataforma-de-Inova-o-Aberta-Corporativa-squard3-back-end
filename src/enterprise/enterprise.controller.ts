@@ -84,6 +84,10 @@ export class EnterpriseController {
 
     @Delete(':id')
     async removeEnterprise(@Param('id') id: string) {
-        return this.enterpriseService.deleteEnterprise(id)
+        const enterprise = this.enterpriseService.deleteEnterprise(id)
+
+        return plainToInstance(EnterpriseResponseDto, enterprise, {
+            exposeDefaultValues: true
+        })
     }
 }
