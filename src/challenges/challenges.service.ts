@@ -30,7 +30,7 @@ export class ChallengesService {
       include:{
         corporation:{
           select:{
-            legalName:true,
+            tradingName:true,
             logo:true
           }
         }
@@ -136,7 +136,10 @@ export class ChallengesService {
         description: true,
         endDate: true,
         corporation: {
-          select: { legalName: true },
+          select: { 
+            tradingName: true,
+            logo:true
+           },
         }
       },
       orderBy: { endDate: 'asc' },
