@@ -22,7 +22,21 @@ export class EnterpriseService {
             throw new ConflictException(`O CNPJ ${data.cnpj} já está cadastrado.`);
         }
         const empresa = await this.prisma.corporation.create({
-            data: data
+            data: {
+                size: data.size,
+                foundationDate: data.foundationDate
+                    ? new Date(`${data.foundationDate}T00:00:00.000Z`)
+                    : null,
+                legalName: data.legalName,
+                cnpj: data.cnpj,
+                sector: data.sector,
+                tradingName: data.tradingName,
+                generalEmail: data.generalEmail,
+                mainPhone: data.mainPhone,
+                website: data.website,
+                mainAddress: data.mainAddress,
+                logo: data.logo,
+            }
         })
         return empresa
     }
@@ -48,8 +62,8 @@ export class EnterpriseService {
 
         return enterprise
     }
-    
-  async countTotalCorporations() {
-    return this.prisma.corporation.count();
-  }
+
+    async countTotalCorporations() {
+        return this.prisma.corporation.count();
+    }
 }
