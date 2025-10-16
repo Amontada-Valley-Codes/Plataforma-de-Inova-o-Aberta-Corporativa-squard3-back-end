@@ -74,6 +74,90 @@ export class ChallengeResponseDto {
     updatedAt: Date;
 }
 
+class CorporationResponseDto {
+    @ApiProperty()
+    @Expose()
+    tradingName: string;
+
+    @ApiProperty()
+    @Expose()
+    logo: string;
+}
+
+export class ChallengefindAllByEnterpriseResponseDto {
+    @ApiProperty()
+    @Expose()
+    id: string;
+
+    @ApiProperty()
+    @Expose()
+    name: string;
+
+    @ApiProperty({
+        description: 'Data de início (formato ISO ou yyyy-MM-dd)',
+        example: '2026-03-01',
+    })
+    @Expose()
+     @Transform(({ value }) => {
+        if (!value) return undefined
+
+        const date = new Date(value)
+        const year = date.getFullYear()
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const day = String(date.getDate()).padStart(2, '0')
+
+        return `${day}-${month}-${year}`
+    })
+    startDate: string | null;
+
+    @ApiProperty({
+        description: 'Data final (formato ISO ou yyyy-MM-dd)',
+        example: '2026-05-31',
+    })
+    @Expose()
+     @Transform(({ value }) => {
+        if (!value) return undefined
+
+        const date = new Date(value)
+        const year = date.getFullYear()
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const day = String(date.getDate()).padStart(2, '0')
+
+        return `${day}-${month}-${year}`
+    })
+    endDate: string | null;
+
+    @ApiProperty({ enum: challengeSector })
+    @Expose()
+    sector: challengeSector;
+
+    @ApiProperty()
+    @Expose()
+    description: string;
+
+    @ApiProperty({ enum: PublishOption })
+    @Expose()
+    publishOption: PublishOption;
+
+    @ApiProperty({ enum: FunnelStage })
+    @Expose()
+    status: FunnelStage;
+
+    @ApiProperty()
+    @Expose()
+    corporationId: string;
+
+    @ApiProperty()
+    @Expose()
+    createdAt: Date;
+
+    @ApiProperty({ type: CorporationResponseDto }) // Informa ao Swagger a estrutura
+    @Type(() => CorporationResponseDto)            // Essencial: Diz ao class-transformer para usar o DTO
+    @Expose()
+    corporation: CorporationResponseDto;
+
+}
+
 export class FunnelResponseDto {
     @ApiProperty()
     @Expose()

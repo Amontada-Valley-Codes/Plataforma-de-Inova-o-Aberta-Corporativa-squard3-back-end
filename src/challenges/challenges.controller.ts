@@ -9,7 +9,7 @@ import { PaginatedQueryDto, UpdateStatusDto } from './dto/pagined-challenge.dto'
 import { FunnelStage } from '@prisma/client';
 import { Public } from 'src/decorators/public.decorator';
 import { plainToInstance } from 'class-transformer';
-import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
+import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengefindAllByEnterpriseResponseDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
 import { checkPrime } from 'crypto';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -30,7 +30,6 @@ export class ChallengesController {
     const endDate = dto.endDate
     const challenge = { ...dto, endDate, startDate }
 
-    console.log(user)
     const response = this.challengesService.create(challenge, user.corporationId)
     return plainToInstance(ChallengeResponseDto, response, {
       excludeExtraneousValues: true
@@ -46,7 +45,7 @@ export class ChallengesController {
   findAllByEnterprise(@GetUser() user: any) {
     const challenge = this.challengesService.findAllByEnterprise(user.corporationId);
 
-    return plainToInstance(ChallengeResponseDto, challenge, {
+    return plainToInstance(ChallengefindAllByEnterpriseResponseDto, challenge, {
       excludeExtraneousValues: true
     })
   }
