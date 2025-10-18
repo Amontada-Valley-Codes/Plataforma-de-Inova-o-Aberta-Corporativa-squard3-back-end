@@ -5,10 +5,6 @@ import { Expose, Transform, Type } from "class-transformer";
 class userResponseDto {
     @ApiProperty()
     @Expose()
-    id: string;
-
-    @ApiProperty()
-    @Expose()
     name: string;
 
     @ApiProperty({enum:UserRole})

@@ -31,7 +31,6 @@ export class CommentsService {
       include: {
         user: {
           select: {
-            id: true,
             name: true,
             role:true
           },
@@ -47,7 +46,6 @@ export class CommentsService {
       include: {
         user: {
           select: {
-            id: true,
             name: true,
             role:true
           },
