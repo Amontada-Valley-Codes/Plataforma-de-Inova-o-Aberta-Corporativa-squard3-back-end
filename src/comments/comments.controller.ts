@@ -5,6 +5,8 @@ import { UpdateCommentDto } from './dto/update-comment.dto';
 import { ApiOperation, ApiResponse, ApiBody, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
 import { GetUser } from 'src/decorators/user.decorator';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { plainToInstance } from 'class-transformer';
+import { CommentResponseDto } from './dto/comment-reponse.dto';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -31,7 +33,10 @@ export class CommentsController {
   })
   @ApiResponse({ status: 200, description: 'Lista de comentários retornada'})
   async findAllBy(@Param('challengeId') challengeId: string) {
-    return this.commentsService.findAllByChallenge(challengeId);
+    const comment = await this.commentsService.findAllByChallenge(challengeId);
+    return plainToInstance(CommentResponseDto, comment, {
+      excludeExtraneousValues: true
+    })
   }
 
   @Get(':id')
@@ -40,7 +45,10 @@ export class CommentsController {
   @ApiResponse({ status: 200, description: 'Comentário encontrado', })
   @ApiResponse({ status: 404, description: 'Comentário não encontrado' })
   async findOne(@Param('id') id: string) {
-    return this.commentsService.findOne(id);
+    const comment = await this.commentsService.findOne(id);
+    return plainToInstance(CommentResponseDto, comment, {
+      excludeExtraneousValues: true
+    })
   }
 
   @Patch(':id')
