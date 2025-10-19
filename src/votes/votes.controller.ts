@@ -13,7 +13,7 @@ export class VotesController {
   @ApiBody({ type: CreateVoteDto, description: 'O ID do desafio'})
   @ApiResponse({ status: 201, description: 'Voto criado (ou já existente retornado).' })
   async create(@Body() data: CreateVoteDto, @GetUser() user: any) {
-    return this.votesService.create(data, user.sub);
+    return this.votesService.create(data, user.userId);
   }
 
   @Delete(':challengeId')
@@ -21,7 +21,7 @@ export class VotesController {
   @ApiParam({ name: 'challengeId', description: 'ID do desafio cujo voto do usuário será removido.', type: String, example: '6516d00632a8290f6b86022e' })
   @ApiResponse({ status: 200, description: 'Voto removido.' })
   remove(@Param('challengeId') challengeId: string, @GetUser() user: any) {
-    return this.votesService.remove(challengeId, user.sub);
+    return this.votesService.remove(challengeId, user.userId);
   }
 
   @Get(':challengeId/count')
