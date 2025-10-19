@@ -1,9 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
 import { VotesService } from './votes.service';
 import { CreateVoteDto } from './dto/create-vote.dto';
 import { GetUser } from 'src/decorators/user.decorator';
-import { ApiBody, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { jwtAuthGuard } from 'src/auth/jwt.guard';
 
+@ApiBearerAuth()
+@UseGuards(jwtAuthGuard)
 @Controller('votes')
 export class VotesController {
   constructor(private readonly votesService: VotesService) {}
