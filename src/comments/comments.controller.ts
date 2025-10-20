@@ -1,10 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards } from '@nestjs/common';
 import { CommentsService } from './comments.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
-import { ApiOperation, ApiResponse, ApiBody, ApiParam } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiBody, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
 import { GetUser } from 'src/decorators/user.decorator';
+import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { plainToInstance } from 'class-transformer';
+import { CommentResponseDto } from './dto/comment-reponse.dto';
 
+@ApiBearerAuth()
+@UseGuards(jwtAuthGuard)
 @Controller('comments')
 export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
@@ -15,7 +20,7 @@ export class CommentsController {
   @ApiResponse({ status: 201, description: 'Comentário criado com sucesso' })
   @ApiResponse({ status: 401, description: 'Não autorizado' })
   async create(@Body() dto: CreateCommentDto, @GetUser() user: any) {
-    return this.commentsService.create(dto, user.sub)
+    return this.commentsService.create(dto, user.userId)
   }
 
   @Get('challenge/:challengeId')
@@ -28,7 +33,10 @@ export class CommentsController {
   })
   @ApiResponse({ status: 200, description: 'Lista de comentários retornada'})
   async findAllBy(@Param('challengeId') challengeId: string) {
-    return this.commentsService.findAllByChallenge(challengeId);
+    const comment = await this.commentsService.findAllByChallenge(challengeId);
+    return plainToInstance(CommentResponseDto, comment, {
+      excludeExtraneousValues: true
+    })
   }
 
   @Get(':id')
@@ -37,7 +45,10 @@ export class CommentsController {
   @ApiResponse({ status: 200, description: 'Comentário encontrado', })
   @ApiResponse({ status: 404, description: 'Comentário não encontrado' })
   async findOne(@Param('id') id: string) {
-    return this.commentsService.findOne(id);
+    const comment = await this.commentsService.findOne(id);
+    return plainToInstance(CommentResponseDto, comment, {
+      excludeExtraneousValues: true
+    })
   }
 
   @Patch(':id')
@@ -49,7 +60,7 @@ export class CommentsController {
   @ApiResponse({ status: 403, description: 'Proibido (Usuário não é o autor)' })
   @ApiResponse({ status: 404, description: 'Comentário não encontrado' })
   async update(@Param('id') id: string, @Body() dto: UpdateCommentDto, @GetUser() user: any) {
-    return this.commentsService.update(id, dto, user.sub);
+    return this.commentsService.update(id, dto, user.userId);
   }
 
   @Delete(':id')
@@ -60,6 +71,6 @@ export class CommentsController {
   @ApiResponse({ status: 403, description: 'Proibido (Usuário não é o autor)' })
   @ApiResponse({ status: 404, description: 'Comentário não encontrado' })
   async remove(@Param('id') id: string, @GetUser() user: any) {
-    return this.commentsService.remove(id, user.sub);
+    return this.commentsService.remove(id, user.userId);
   }
 }

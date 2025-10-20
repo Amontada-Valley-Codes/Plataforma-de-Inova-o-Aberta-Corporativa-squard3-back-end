@@ -11,6 +11,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { UserModule } from './user/user.module';
 import { CommentsModule } from './comments/comments.module';
 import { VotesModule } from './votes/votes.module';
+import { FileModule } from './file/file.module';
 
 @Module({
   imports: [
@@ -35,7 +36,7 @@ import { VotesModule } from './votes/votes.module';
       }),
       inject: [ConfigService],
 
-    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule],
+    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule, FileModule],
   controllers: [],
   providers: [],
 })

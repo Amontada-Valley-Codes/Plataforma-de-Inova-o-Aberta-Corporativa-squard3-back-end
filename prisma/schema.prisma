@@ -33,6 +33,10 @@ model Challenge {
   corporationId String
   corporation   Corporation     @relation(fields: [corporationId], references: [id], onDelete: Cascade)
 
+  status FunnelStage @default(GENERATION)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   status        FunnelStage     @default(GENERATION)
 
   connections   Connection[]
@@ -130,6 +134,7 @@ model User {
   votes         Vote[]
   evaluations   Evaluation[]
   pocs          ProofOfConcept[]
+  challenges Challenge[]
 }
 
 enum UserRole {

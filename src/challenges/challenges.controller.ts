@@ -9,7 +9,7 @@ import { PaginatedQueryDto, UpdateStatusDto } from './dto/pagined-challenge.dto'
 import { FunnelStage } from '@prisma/client';
 import { Public } from 'src/decorators/public.decorator';
 import { plainToInstance } from 'class-transformer';
-import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
+import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengefindAllByEnterpriseResponseDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
 import { checkPrime } from 'crypto';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -30,7 +30,7 @@ export class ChallengesController {
     const endDate = dto.endDate
     const challenge = { ...dto, endDate, startDate }
 
-    const response = this.challengesService.create(challenge, user.corporationId)
+    const response = this.challengesService.create(challenge, user.corporationId,user.userId)
     return plainToInstance(ChallengeResponseDto, response, {
       excludeExtraneousValues: true
     })
@@ -45,7 +45,7 @@ export class ChallengesController {
   findAllByEnterprise(@GetUser() user: any) {
     const challenge = this.challengesService.findAllByEnterprise(user.corporationId);
 
-    return plainToInstance(ChallengeResponseDto, challenge, {
+    return plainToInstance(ChallengefindAllByEnterpriseResponseDto, challenge, {
       excludeExtraneousValues: true
     })
   }
@@ -57,7 +57,6 @@ export class ChallengesController {
     const result: Record<string, FunnelResponseDto[]> = {};
 
     Object.entries(rawBoard).forEach(([status, challenges]) => {
-      // "challenges" precisa ser array antes de transformar
       result[status] = plainToInstance(FunnelResponseDto, challenges as any[], {
         excludeExtraneousValues: true,
       });
