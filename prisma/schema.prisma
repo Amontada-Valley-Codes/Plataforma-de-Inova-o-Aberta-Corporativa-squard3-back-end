@@ -207,7 +207,7 @@ model ProofOfConcept {
   title         String
   description   String
   contactPerson String
-  projectLink   String
+  filePath      String
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   
