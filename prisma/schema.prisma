@@ -37,7 +37,6 @@ model Challenge {
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status        FunnelStage     @default(GENERATION)
 
   connections   Connection[]
   comments      Comment[]
