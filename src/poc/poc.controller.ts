@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseInterceptors, UploadedFile, Delete, Param, HttpStatus, BadRequestException, HttpCode, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseInterceptors, UploadedFile, Delete, Param, HttpStatus, BadRequestException, HttpCode, UseGuards, Get, NotFoundException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CreatePocDto } from './dto/create-poc.dto';
 import { PocService } from './poc.service';
@@ -8,6 +8,8 @@ import { GetUser } from 'src/decorators/user.decorator';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
 import { multerConfig } from 'src/file/multer-config';
 import { multerOptions } from 'src/file/uploads.config';
+import { plainToInstance } from 'class-transformer';
+import { PocResponseDto } from './dto/PocResponseDto.dto';
 
 @Controller('poc')
 export class PocController {
@@ -47,6 +49,33 @@ export class PocController {
     }
     return this.pocService.create(body, file);
   }
+  @Get()
+  @ApiOperation({ summary: 'Lista todas as Provas de Conceito (POCs).' })
+  @ApiResponse({ 
+    status: 200, 
+    description: 'Lista de POCs recuperada com sucesso.',
+    type:PocResponseDto
+  }) 
+  async findAll() {
+    const poc = await this.pocService.findAll();
+
+    return plainToInstance(PocResponseDto, poc, {
+      excludeExtraneousValues: true
+    })
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Busca uma Prova de Conceito (POC) pelo ID.' })
+  @ApiParam({ name: 'id', description: 'UUID da Prova de Conceito', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'POC encontrada com sucesso.', type:PocResponseDto})
+  @ApiResponse({ status: 404, description: 'POC não encontrada.' })
+  async findOne(@Param('id') id: string) {
+    const poc = await this.pocService.findOne(id);
+    
+    return plainToInstance(PocResponseDto, poc, {
+      excludeExtraneousValues: true
+    })
+  }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -55,6 +84,6 @@ export class PocController {
   @ApiResponse({ status: 204, description: 'POC deletada com sucesso.' })
   @ApiResponse({ status: 404, description: 'POC não encontrada.' })
   async delete(@Param('id') id: string) {
-    return this.pocService.delete(id);
+    return await this.pocService.delete(id);
   }
 }

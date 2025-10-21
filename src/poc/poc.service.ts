@@ -41,6 +41,22 @@ export class PocService {
     }
   }
 
+  async findAll(){
+  
+    return await this.prisma.proofOfConcept.findMany()
+    
+  }
+  async findOne(id:string){
+    const poc = await this.prisma.proofOfConcept.findUnique({
+      where: { id },
+    });
+    
+    if (!poc) {
+      throw new NotFoundException(`POC com ID "${id}" não encontrada.`);
+    }
+    return poc
+  }
+
   async delete(id: string): Promise<ProofOfConcept> {
     const poc = await this.prisma.proofOfConcept.findUnique({
       where: { id },
