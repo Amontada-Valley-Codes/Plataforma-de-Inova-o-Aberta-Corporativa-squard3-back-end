@@ -281,11 +281,21 @@ export class PublicChallengeResponseDto {
   name: string;
 
   @ApiProperty({
-    description: 'Descrição do desafio',
-    example: 'Projetos de impacto que utilizem IA...',
+    description: "Data de iníco",
+    example: "2026-06-30"
   })
   @Expose()
-  description: string;
+  @Transform(({value}) => {
+    if (!value) return undefined
+
+    const date = new Date(value)
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+
+    return `${day}-${month}-${year}`
+  })
+  startDate: string
 
   @ApiProperty({
     description: 'Data final no formato yyyy-MM-dd',
@@ -303,6 +313,25 @@ export class PublicChallengeResponseDto {
         return `${day}-${month}-${year}`
     })
   endDate: string;
+
+  @ApiProperty({ enum: challengeSector})
+  @Expose()
+  sector: challengeSector
+
+  @ApiProperty({
+    description: 'Descrição do desafio',
+    example: 'Projetos de impacto que utilizem IA...',
+  })
+  @Expose()
+  description: string;
+
+  @ApiProperty({enum: FunnelStage})
+  @Expose()
+  status: FunnelStage
+
+  @ApiProperty()
+  @Expose()
+  corporationId: string
 
   @ApiProperty({
     description: 'Informações da corporação',
