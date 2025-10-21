@@ -128,30 +128,43 @@ export class ChallengesService {
 
     return challengeAtualizado;
   }
+  
   async findAllPublics() {
-    const challenges = this.prisma.challenge.findMany({
-      where: { publishOption: PublishOption.PUBLIC },
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        endDate: true,       },
+  const challenges = await this.prisma.challenge.findMany({
+    where: { 
+      publishOption: PublishOption.PUBLIC 
+    },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      endDate: true,
+      corporation: { 
+        select: {
+          tradingName: true,
+          logo: true,        },
       },
+    },
+    orderBy: { 
+      endDate: 'asc' 
+    },
+  });
+    
   return challenges.map(challenge => {
     const logoArray = challenge.corporation.logo as unknown as { url: string, public_id: string }[];
     const logoUrl = (Array.isArray(logoArray) && logoArray.length > 0) 
         ? logoArray[0].url
         : null;
+
     return {
-      ...challenge,
+      ...challenge, 
       corporation: {
-        ...challenge.corporation,
+        ...challenge.corporation, 
         logo: logoUrl,
       },
     };
   });
 }
-
   async findOne(id: string, details: boolean, corporationId: string): Promise<Challenge | null> {
     const challenge = await this.prisma.challenge.findUnique({
       where: { id, corporationId },
