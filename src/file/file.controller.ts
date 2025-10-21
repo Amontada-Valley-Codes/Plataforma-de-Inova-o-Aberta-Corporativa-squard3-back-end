@@ -1,69 +1,13 @@
-import { Body, Controller, Get, HttpStatus, Param, Post, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiResponse, ApiConsumes, ApiBody, ApiParam, ApiProperty } from '@nestjs/swagger'; // Importações do Swagger
-import { multerOptions } from './uploads.config';
+import {Controller, Get, HttpStatus, Param, Res} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, } from '@nestjs/swagger';
 import type { Response } from 'express';
 import * as fs from 'fs';
 import * as path from 'path';
 import { UPLOAD_PATH } from 'src/config/upload-path';
 
-// Reafirmando os caminhos
-// Interface para o corpo da requisição multipart/form-data
-// Usada no ApiBody do Swagger
-class FileUploadDto {
-  @ApiProperty({ type: 'string', format: 'binary', description: 'O arquivo a ser enviado (PDF, Imagem, etc.)' })
-  file: any;
-}
-
-// Classe de Resposta para o Upload
-class UploadResponseDto {
-    @ApiProperty({ example: 'Arquivo enviado com sucesso para o Volume.' })
-    message: string;
-
-    @ApiProperty({ example: 'documento-1678886400000-1234.pdf', description: 'Nome do arquivo salvo no disco persistente' })
-    fileName: string;
-
-    @ApiProperty({ example: 'documento.pdf', description: 'Nome original do arquivo' })
-    originalName: string;
-
-    @ApiProperty({ example: '/data/uploads/documento-1678886400000-1234.pdf', description: 'Caminho completo no Volume da Railway' })
-    path: string;
-}
-
-@ApiTags('Arquivos e Uploads') // Agrupa as rotas no Swagger
+@ApiTags('Arquivos')
 @Controller('file')
 export class FileController {
-    
-    // --- Rota de Upload ---
-    
-    @Post('upload')
-    @ApiOperation({ summary: 'Envia um arquivo para o Volume de Armazenamento Persistente' })
-    @ApiConsumes('multipart/form-data') // Indica que o corpo é um formulário com arquivo
-    @ApiBody({
-        description: 'Upload de arquivo',
-        type: FileUploadDto, // Referencia o DTO que define o campo 'file' como binário
-    })
-    @ApiResponse({ 
-        status: 201, 
-        description: 'Arquivo enviado com sucesso. Retorna os dados para registro no DB.',
-        type: UploadResponseDto,
-    })
-    @ApiResponse({ status: 400, description: 'Nenhum arquivo enviado.' })
-    @UseInterceptors(FileInterceptor('file', multerOptions))
-    uploadFile(@UploadedFile() file: Express.Multer.File, @Body() body: any): UploadResponseDto {
-        if (!file) {
-            // Em um ambiente de produção, seria melhor lançar uma exceção NestJS (ex: BadRequestException)
-            throw new Error('Nenhum arquivo enviado.'); 
-        }
-        
-        return { 
-            message: 'Arquivo enviado com sucesso para o Volume.',
-            fileName: file.filename,
-            originalName: file.originalname,
-            path: file.path,
-        };
-    }
-
     // --- Rota de Download / Visualização ---
 
     @Get(':filename')
