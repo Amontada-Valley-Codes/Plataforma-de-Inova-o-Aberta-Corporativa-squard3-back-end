@@ -5,11 +5,9 @@ import { multerOptions } from './uploads.config';
 import type { Response } from 'express';
 import * as fs from 'fs';
 import * as path from 'path';
+import { UPLOAD_PATH } from 'src/config/upload-path';
 
 // Reafirmando os caminhos
-const PERSISTENT_MOUNT_PATH = '/data'; 
-const UPLOADS_DESTINATION = path.join(PERSISTENT_MOUNT_PATH, 'uploads');
-
 // Interface para o corpo da requisição multipart/form-data
 // Usada no ApiBody do Swagger
 class FileUploadDto {
@@ -87,7 +85,7 @@ export class FileController {
     @ApiResponse({ status: 404, description: 'Arquivo não encontrado.' })
     getFile(@Param('filename') filename: string, @Res() res: Response) {
         
-        const filePath = path.join(UPLOADS_DESTINATION, filename);
+        const filePath = path.join(UPLOAD_PATH, filename);
         
         if (!fs.existsSync(filePath)) {
             // Retorna a resposta JSON de erro
