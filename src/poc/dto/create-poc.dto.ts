@@ -12,11 +12,7 @@ export class CreatePocDto {
   @IsNotEmpty()
   @IsString()
   contactPerson: string;
-
-  @IsNotEmpty()
-  @IsString()
-  filePath: string;
-
+  
   @IsNotEmpty()
   @IsUUID()
   challengeId: string;
