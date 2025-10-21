@@ -255,15 +255,14 @@ export class FunnelBoardResponseDto {
 }
 
 class PublicChallengeCorporationDto {
-  @ApiProperty({
-    description: 'Nome da corporação',
-    example: 'Amontada Valley Tecnologia e Empreededorismo',
-  })
-  @Expose()
-  tradingName: string,
+    @ApiProperty()
+    @Expose()
+    tradingName: string;
 
-  @Expose()
-  logo: string;
+    @ApiProperty()
+    @Expose()
+    logo: string;
+  
 }
 
 export class PublicChallengeResponseDto {
