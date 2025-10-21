@@ -136,12 +136,14 @@ export class ChallengesService {
         name: true,
         description: true,
         endDate: true,
-        corporation: {
-          select: { 
-            tradingName: true,
-            logo:true
-           },
-        }
+        include:{
+          corporation: {
+            select: { 
+              tradingName: true,
+              logo:true
+             },
+          },
+        },
       },
       orderBy: { endDate: 'asc' },
     })
