@@ -6,6 +6,8 @@ import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiRespons
 import { UploadPocDto } from './dto/upload-poc.dto';
 import { GetUser } from 'src/decorators/user.decorator';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { multerConfig } from 'src/file/multer-config';
+import { multerOptions } from 'src/file/uploads.config';
 
 @Controller('poc')
 export class PocController {
@@ -16,7 +18,7 @@ export class PocController {
   @ApiConsumes('multipart/form-data') // Define que a requisição é do tipo formulário de arquivo
   @ApiResponse({ status: 201, description: 'POC criada com sucesso.', type: UploadPocDto /* Substitua pelo seu modelo de retorno do Prisma */ })
   @ApiResponse({ status: 400, description: 'Requisição inválida (arquivo ausente, tipo incorreto, ou dados inválidos).' })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', multerOptions))
   @ApiBody({
   schema: {
     type: 'object',

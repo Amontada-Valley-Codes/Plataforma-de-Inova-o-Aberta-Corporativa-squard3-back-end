@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { diskStorage } from 'multer';
 import * as path from 'path';
 
@@ -19,4 +20,14 @@ export const multerOptions = {
       cb(null, filename);
     },
   }),
+      fileFilter: (req, file, cb) => {
+          if (file.mimetype !== 'application/pdf') {
+              return cb(new BadRequestException('Apenas arquivos PDF são permitidos.'), false);
+          }
+          cb(null, true);
+      },
+      limits: {
+          fileSize: 10 * 1024 * 1024 // 10MB
+      }
+  
 };
