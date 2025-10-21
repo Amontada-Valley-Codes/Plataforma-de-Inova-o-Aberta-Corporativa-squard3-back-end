@@ -8,7 +8,7 @@ import { Challenge, PublishOption, FunnelStage } from '@prisma/client';
 export class ChallengesService {
   constructor(private prisma: PrismaService) { }
 
-  async create(data: CreateChallengeDto, corporationId: string,userId) {
+  async create(data: CreateChallengeDto, corporationId: string,userId:string) {
 
     return await this.prisma.challenge.create({
       data: {
@@ -128,25 +128,47 @@ export class ChallengesService {
 
     return challengeAtualizado;
   }
+  
   async findAllPublics() {
-    return this.prisma.challenge.findMany({
-      where: { publishOption: PublishOption.PUBLIC },
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        endDate: true,
-        corporation: {
-          select: { 
-            tradingName: true,
-            logo:true
-           },
-        }
+  const challenges = await this.prisma.challenge.findMany({
+    where: { 
+      publishOption: PublishOption.PUBLIC 
+    },
+    select: {
+      id: true,
+      name: true,
+      startDate: true,
+      endDate: true,
+      sector: true,
+      description: true,
+      status: true,
+      corporationId: true,
+      corporation: { 
+        select: {
+          tradingName: true,
+          logo: true,        },
       },
-      orderBy: { endDate: 'asc' },
-    })
-  }
+    },
+    orderBy: { 
+      endDate: 'asc' 
+    },
+  });
+    
+  return challenges.map(challenge => {
+    const logoArray = challenge.corporation.logo as unknown as { url: string, public_id: string }[];
+    const logoUrl = (Array.isArray(logoArray) && logoArray.length > 0) 
+        ? logoArray[0].url
+        : null;
 
+    return {
+      ...challenge, 
+      corporation: {
+        ...challenge.corporation, 
+        logo: logoUrl,
+      },
+    };
+  });
+}
   async findOne(id: string, details: boolean, corporationId: string): Promise<Challenge | null> {
     const challenge = await this.prisma.challenge.findUnique({
       where: { id, corporationId },
