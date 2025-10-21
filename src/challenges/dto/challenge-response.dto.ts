@@ -260,7 +260,10 @@ class PublicChallengeCorporationDto {
     example: 'Amontada Valley Tecnologia e Empreededorismo',
   })
   @Expose()
-  legalName: string;
+  tradingName: string,
+
+  @Expose()
+  logo: string;
 }
 
 export class PublicChallengeResponseDto {
