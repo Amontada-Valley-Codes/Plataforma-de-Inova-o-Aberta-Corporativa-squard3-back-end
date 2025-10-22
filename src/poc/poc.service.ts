@@ -43,16 +43,49 @@ export class PocService {
     }
   }
 
-  async findAll(){
-  
-    return await this.prisma.proofOfConcept.findMany()
-    
+  async findAll() {
+
+    return await this.prisma.proofOfConcept.findMany({
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        contactPerson: true,
+        challengeId: true,
+        startupId: true,
+        createdById: true,
+        filePath: true,
+        startup: {
+          select: {
+            name: true,
+            areaOfExpertise: true
+          }
+        }
+      }
+    })
+
   }
   async findOne(id:string){
     const poc = await this.prisma.proofOfConcept.findUnique({
       where: { id },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        contactPerson: true,
+        challengeId: true,
+        startupId: true,
+        createdById: true,
+        filePath: true,
+        startup: {
+          select: {
+            name: true,
+            areaOfExpertise: true
+          }
+        }
+      }
     });
-    
+
     if (!poc) {
       throw new NotFoundException(`POC com ID "${id}" não encontrada.`);
     }

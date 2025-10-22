@@ -1,35 +1,44 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { Expose, Transform } from "class-transformer";
+import { Expose, Transform, Type } from "class-transformer";
 
-export class PocResponseDto {
-    @ApiProperty({ format: 'uuid' })
+class PocStartupResponseDto {
+    @ApiProperty({ description: 'Nome da Startup.' })
     @Expose()
-    id: string;
+    name: string;
 
-    @ApiProperty()
+    @ApiProperty({ description: 'Área de expertise da Startup' })
+    @Expose()
+    areaOfExpertise: string;
+}
+export class PocResponseDto {
+    @ApiProperty({ format: 'uuid', description: 'ID único da Prova de Conceito.' })
+    @Expose()
+    id: string; 
+
+    @ApiProperty({ description: 'Título da Prova de Conceito.' })
     @Expose()
     title: string;
 
-    @ApiProperty()
+    @ApiProperty({ description: 'Descrição detalhada da Prova de Conceito.' })
     @Expose()
     description: string;
 
-    @ApiProperty()
+    @ApiProperty({ description: 'Nome da pessoa de contato para a PoC.' })
     @Expose()
-    contactPerson:string;
+    contactPerson: string;
     
-    @ApiProperty({ format: 'uuid' })
+    @ApiProperty({ format: 'uuid', description: 'ID do Desafio ao qual esta PoC está relacionada.' })
     @Expose()
-    challengeId:string;
+    challengeId: string; 
     
-    @ApiProperty({ format: 'uuid' })
+    @ApiProperty({ format: 'uuid', description: 'ID da Startup que submeteu a PoC.' })
     @Expose()
-    startupId:string;
+    startupId: string; 
 
     
-    @ApiProperty({ format: 'uuid' })
+    @ApiProperty({ format: 'uuid', description: 'ID do usuário que criou o registro da PoC.' })
     @Expose()
-    createdById:string;
+    createdById: string; 
 
     @ApiProperty({ description: 'URL completa para download do arquivo PDF.' })
     @Expose()
@@ -46,4 +55,9 @@ export class PocResponseDto {
         return null;
     })
     filePath: string;
+   
+    @ApiProperty({ type: () => PocStartupResponseDto, description: 'Informações simplificadas da Startup.' })
+    @Expose()
+    @Type(() => PocStartupResponseDto)
+    startup: PocStartupResponseDto;
 }
