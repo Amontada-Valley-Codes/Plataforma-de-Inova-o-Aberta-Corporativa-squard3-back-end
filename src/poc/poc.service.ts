@@ -14,7 +14,7 @@ export class PocService {
     private filesService: FileService,
   ) { }
 
-  async create(data: CreatePocDto, file: Express.Multer.File): Promise<ProofOfConcept> {
+  async create(data: CreatePocDto, file: Express.Multer.File, createdById: string, startupId: string): Promise<ProofOfConcept> {
     let fileResult: FileObject | null = null;
 
     try {
@@ -23,6 +23,8 @@ export class PocService {
 
       const finalInput: PocCreateInput = {
         ...data,
+        createdById, 
+        startupId,
         filePath: fileResult.filename,
       };
 

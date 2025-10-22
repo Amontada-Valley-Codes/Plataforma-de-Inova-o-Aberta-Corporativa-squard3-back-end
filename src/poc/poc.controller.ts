@@ -10,7 +10,8 @@ import { multerConfig } from 'src/file/multer-config';
 import { multerOptions } from 'src/file/uploads.config';
 import { plainToInstance } from 'class-transformer';
 import { PocResponseDto } from './dto/PocResponseDto.dto';
-
+@ApiBearerAuth()
+@UseGuards(jwtAuthGuard)
 @Controller('poc')
 export class PocController {
   constructor(private readonly pocService: PocService) { }
@@ -29,8 +30,6 @@ export class PocController {
       description: { type: 'string' },
       contactPerson: { type: 'string' },
       challengeId: { type: 'string', format: 'uuid' },
-      startupId: { type: 'string', format: 'uuid' },
-      createdById: { type: 'string', format: 'uuid' },
       file: { 
         type: 'string', 
         format: 'binary',
@@ -43,11 +42,12 @@ export class PocController {
   async create(
     @Body() body: CreatePocDto,
     @UploadedFile() file: Express.Multer.File,
+    @GetUser() user:any
   ) {
     if (!file) {
       throw new BadRequestException('O arquivo PDF da Prova de Conceito é obrigatório.');
     }
-    return this.pocService.create(body, file);
+    return this.pocService.create(body, file,user.userId,user.startupId);
   }
   @Get()
   @ApiOperation({ summary: 'Lista todas as Provas de Conceito (POCs).' })
