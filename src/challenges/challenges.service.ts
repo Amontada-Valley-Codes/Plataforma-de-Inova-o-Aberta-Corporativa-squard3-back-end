@@ -159,12 +159,19 @@ export class ChallengesService {
     const logoUrl = (Array.isArray(logoArray) && logoArray.length > 0) 
         ? logoArray[0].url
         : null;
-
+    const logoPublicId = (Array.isArray(logoArray) && logoArray.length > 0) 
+        ? logoArray[0].url
+        : null;
     return {
       ...challenge, 
       corporation: {
         ...challenge.corporation, 
-        logo: logoUrl,
+        logo: [
+          {
+            url:logoUrl,
+            public_id:logoPublicId
+          }
+        ],
       },
     };
   });
