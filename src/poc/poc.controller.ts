@@ -36,7 +36,7 @@ export class PocController {
         description: 'Arquivo PDF (máx. 10MB)',
       },
     },
-    required: ['title', 'description', 'file',], 
+    required: ['title', 'description','contactPerson','challengeId', 'file',], 
   },
 })
   async create(
