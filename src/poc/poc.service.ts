@@ -94,7 +94,140 @@ export class PocService {
     }
     return poc
   }
+  async findPaginedPoc(page:number,limit:number) {
+    const skip = (page - 1) * limit;
+    const take = limit;
+    const pocsPaginados = await this.prisma.proofOfConcept.findMany({
+      skip: skip,
+      take: take,
+      orderBy: {
+        createdAt: 'desc',
+      },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        startup: {
+          select: {
+            name: true,
+          },
+        },
+        challenge: {
+          select: {
+            name: true,
+          },
+        },
+        challengeId: true,
+        startupId: true,
+        createdById: true,
+      },
+    });
 
+    const totalPocs = await this.prisma.proofOfConcept.count();
+    const totalPages = Math.ceil(totalPocs / limit);
+
+    const resultado = {
+      data: pocsPaginados,
+      meta: {
+        totalItems: totalPocs,
+        currentPage: page,
+        pageSize: limit,
+        totalPages: totalPages,
+      }
+    };
+    return resultado
+  }
+
+  async findPaginedPocByCorporation(page:number, limit:number, corporationId:string) {
+    const skip = (page - 1) * limit;
+    const take = limit;
+    const pocsPaginados = await this.prisma.proofOfConcept.findMany({
+      where: { challenge: { corporationId } },
+      skip: skip,
+      take: take,
+      orderBy: {
+        createdAt: 'desc',
+      },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        startup: {
+          select: {
+            name: true,
+          },
+        },
+        challenge: {
+          select: {
+            name: true,
+          },
+        },
+        challengeId: true,
+        startupId: true,
+        createdById: true,
+      },
+    });
+
+    const totalPocs = await this.prisma.proofOfConcept.count({where: { challenge: {corporationId} }});
+    const totalPages = Math.ceil(totalPocs / limit);
+
+    const resultado = {
+      data: pocsPaginados,
+      meta: {
+        totalItems: totalPocs,
+        currentPage: page,
+        pageSize: limit,
+        totalPages: totalPages,
+      }
+    };
+    return resultado
+  }
+
+  async findPaginedAllPoc(page: number, limit: number) {
+
+    const skip = (page - 1) * limit;
+    const take = limit;
+
+    const pocsPaginados = await this.prisma.proofOfConcept.findMany({
+      skip: skip,
+      take: take,
+      orderBy: {
+        createdAt: 'desc',
+      },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        startup: {
+          select: {
+            name: true,
+          },
+        },
+        challenge: {
+          select: {
+            name: true,
+          },
+        },
+        challengeId: true,
+        startupId: true,
+        createdById: true,
+      },
+    });
+
+    const totalPocs = await this.prisma.proofOfConcept.count({});
+
+    const totalPages = Math.ceil(totalPocs / limit);
+
+    return {
+      data: pocsPaginados,
+      meta: {
+        totalItems: totalPocs,
+        currentPage: page,
+        pageSize: limit,
+        totalPages: totalPages,
+      },
+    };
+  }
   async updateStatus(id: string, newStatus: statusPOC): Promise<ProofOfConcept> {
     const existingPoC = await this.prisma.proofOfConcept.findUnique({ where: { id } });
 

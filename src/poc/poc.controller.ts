@@ -1,8 +1,8 @@
-import { Controller, Post, Body, UseInterceptors, UploadedFile, Delete, Param, HttpStatus, BadRequestException, HttpCode, UseGuards, Get, NotFoundException, Patch } from '@nestjs/common';
+import { Controller, Post, Body, UseInterceptors, UploadedFile, Delete, Param, HttpStatus, BadRequestException, HttpCode, UseGuards, Get, NotFoundException, Patch, Query, DefaultValuePipe, ParseIntPipe, HttpException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CreatePocDto } from './dto/create-poc.dto';
 import { PocService } from './poc.service';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { UploadPocDto } from './dto/upload-poc.dto';
 import { GetUser } from 'src/decorators/user.decorator';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
@@ -77,6 +77,94 @@ export class PocController {
       excludeExtraneousValues: true
     })
   }
+
+  @Get('PaginedByCorporation')
+  @ApiOperation({
+    summary: 'Lista paginada de POCs da Corporação do Usuário Logado',
+    description: 'Retorna todos os Proofs of Concept associados aos desafios criados pela Corporação do usuário autenticado.'
+  })
+
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Número da página. Padrão: 1',
+    example: 1
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Número de itens por página. Padrão: 10',
+    example: 10
+  })
+
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de POCs paginada com sucesso.',
+  })
+
+  @ApiResponse({
+    status: 400,
+    description: 'Os parâmetros de página ou limite são inválidos.'
+  })
+  async getPaginatedPocsByCorporation(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @GetUser() user: any
+  ) {
+
+    if (page < 1 || limit < 1) {
+      throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
+    }
+
+    return this.pocService.findPaginedPocByCorporation(page, limit, user.corporationId);
+
+  }
+  
+  @Get('PaginedAll') 
+    @ApiOperation({
+        summary: 'Lista paginada de todos os POCs',
+        description: 'Retorna todos os Proofs of Concept de todos os desafios'
+    })
+
+    @ApiQuery({
+        name: 'page',
+        required: false,
+        type: Number,
+        description: 'Número da página. Padrão: 1',
+        example: 1
+    })
+    @ApiQuery({
+        name: 'limit',
+        required: false,
+        type: Number,
+        description: 'Número de itens por página. Padrão: 10',
+        example: 10
+    })
+
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de POCs paginada com sucesso.',
+        // type: PaginatedPocResponseDto, // Mantenha o type de resposta se definiu
+    })
+
+    @ApiResponse({
+        status: 400,
+        description: 'Os parâmetros de página ou limite são inválidos.'
+    })
+    async getPaginatedPocsAll(
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    ) {
+
+        if (page < 1 || limit < 1) {
+            throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
+        }
+
+        return this.pocService.findPaginedAllPoc(page, limit);
+    }
+
   @Patch(':id/status')
   @ApiOperation({ summary: 'Atualiza o status de um Proof of Concept (PoC) pelo ID.' })
   @ApiParam({ name: 'id', description: 'ID (UUID) do Proof of Concept a ser atualizado.', type: 'string', example: 'a1b2c3d4-e5f6-7890-1234-567890abcdef' })
