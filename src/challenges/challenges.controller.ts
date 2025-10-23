@@ -77,16 +77,14 @@ export class ChallengesController {
   async findAllPagined(
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-  ): Promise<ChallengeListDto[]> {
+  ) {
     if (page < 1 || limit < 1) {
       throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
     }
 
 
-    const challenges = await this.challengesService.findChallengesPaginated(page, limit);
-    return plainToInstance(ChallengeListDto, challenges as any[], {
-        excludeExtraneousValues: true,
-      });
+    return await this.challengesService.findChallengesPaginated(page, limit);
+
   }
   @Get('challengePaginedByCorporation')
   @ApiOperation({ summary: 'Lista desafios com paginação da corporação, mostrando apenas nome, setor, status, data de início e contagem de PoCs.' })
@@ -102,16 +100,13 @@ export class ChallengesController {
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
     @GetUser() user:any
-  ): Promise<ChallengeListDto[]> {
+  ) {
     if (page < 1 || limit < 1) {
       throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
     }
 
 
-    const challenges = await this.challengesService.findChallengesPaginatedByEnterprise(page, limit,user.corporationId);
-    return plainToInstance(ChallengeListDto, challenges as any[], {
-        excludeExtraneousValues: true,
-      });
+    return await this.challengesService.findChallengesPaginatedByEnterprise(page, limit,user.corporationId);
   }
   @Get('quadro')
   @ApiOperation({ summary: 'Obter o quadro  completo' })

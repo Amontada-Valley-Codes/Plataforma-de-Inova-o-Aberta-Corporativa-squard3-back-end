@@ -27,7 +27,7 @@ export class ChallengesService {
     const skip = (page - 1) * limit;
     const take = limit;
 
-    return await this.prisma.challenge.findMany({
+    const challengesPagined = await this.prisma.challenge.findMany({
       skip: skip,
       take: take,
       select: {
@@ -43,6 +43,19 @@ export class ChallengesService {
         },
       },
     });
+    
+    const totalChallenges = await this.prisma.challenge.count();
+    const totalPages = Math.ceil(totalChallenges / limit);
+
+    return {
+      data: challengesPagined,
+      meta: {
+        totalItems: totalChallenges,
+        currentPage: page,
+        limit: limit,
+        totalPages: totalPages,
+      }
+    }
   }
   async findAllByEnterprise(corporationId: string) {
     return await this.prisma.challenge.findMany({
@@ -62,7 +75,7 @@ async findChallengesPaginatedByEnterprise(page: number, limit: number,corporatio
     const skip = (page - 1) * limit;
     const take = limit;
 
-    return await this.prisma.challenge.findMany({
+    const challengesPagined = await this.prisma.challenge.findMany({
       where:{corporationId},
       skip: skip,
       take: take,
@@ -79,6 +92,19 @@ async findChallengesPaginatedByEnterprise(page: number, limit: number,corporatio
         },
       },
     });
+
+    const totalChallenges = await this.prisma.challenge.count({where:{corporationId}});
+    const totalPages = Math.ceil(totalChallenges / limit);
+
+  return {
+      data: challengesPagined,
+      meta: {
+        totalItems: totalChallenges,
+        currentPage: page,
+        limit: limit,
+        totalPages: totalPages,
+      }
+    }
   }
   async findByFunnel(corporationId: string) {
     const challenges = await this.prisma.challenge.findMany({
