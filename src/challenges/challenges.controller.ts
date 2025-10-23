@@ -1,15 +1,15 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards, Query, BadRequestException, NotFoundException, Patch, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put, UseGuards, Query, BadRequestException, NotFoundException, Patch, HttpCode, DefaultValuePipe, ParseIntPipe, HttpException, HttpStatus } from '@nestjs/common';
 import { ChallengesService } from './challenges.service';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
 import { GetUser } from '../decorators/user.decorator';
-import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { jwtAuthGuard } from '../auth/jwt.guard';
 import { PaginatedQueryDto, UpdateStatusDto } from './dto/pagined-challenge.dto';
 import { FunnelStage } from '@prisma/client';
 import { Public } from 'src/decorators/public.decorator';
 import { plainToInstance } from 'class-transformer';
-import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengefindAllByEnterpriseResponseDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
+import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengefindAllByEnterpriseResponseDto, ChallengeListDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
 import { checkPrime } from 'crypto';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -30,7 +30,7 @@ export class ChallengesController {
     const endDate = dto.endDate
     const challenge = { ...dto, endDate, startDate }
 
-    const response = this.challengesService.create(challenge, user.corporationId,user.userId)
+    const response = this.challengesService.create(challenge, user.corporationId, user.userId)
     return plainToInstance(ChallengeResponseDto, response, {
       excludeExtraneousValues: true
     })
@@ -63,6 +63,30 @@ export class ChallengesController {
     });
 
     return result;
+  }
+  @Get('challengePagined')
+  @ApiOperation({ summary: 'Lista desafios com paginação, mostrando apenas nome, setor, status, data de início e contagem de PoCs.' })
+  @ApiQuery({ name: 'page', required: true, description: 'Número da página a ser retornada (baseado em 1).', type: Number })
+  @ApiQuery({ name: 'limit', required: true, description: 'Número de itens por página.', type: Number })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de desafios retornada com sucesso.',
+    type: [ChallengeListDto]
+  })
+  @ApiResponse({ status: 500, description: 'Erro interno do servidor.' })
+  async findAll(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ): Promise<ChallengeListDto[]> {
+    if (page < 1 || limit < 1) {
+      throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
+    }
+
+
+    const challenges = await this.challengesService.findChallengesPaginated(page, limit);
+    return plainToInstance(ChallengeListDto, challenges as any[], {
+        excludeExtraneousValues: true,
+      });
   }
   @Get('quadro')
   @ApiOperation({ summary: 'Obter o quadro  completo' })

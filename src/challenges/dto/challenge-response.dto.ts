@@ -511,3 +511,29 @@ export class ChallengeDetailedResponseDto {
   @Type(() => ChallengeDetailCorporationDto)
   corporation: ChallengeDetailCorporationDto;
 }
+export class ChallengeListDto {
+    @ApiProperty({ format: 'uuid', description: 'ID do Desafio.' })
+    @Expose()
+    id: string;
+
+    @ApiProperty({ description: 'Nome do Desafio.' })
+    @Expose()
+    name: string;
+
+    @ApiProperty({ enum: challengeSector, description: 'Setor de atuação do desafio (ex: challengeSector).' })
+    @Expose()
+    sector: challengeSector
+
+    @ApiProperty({ enum: FunnelStage, description: 'Estágio atual do desafio (ex: FunnelStage).' })
+    @Expose()
+    status: FunnelStage; 
+
+    @ApiProperty({ type: Date, description: 'Data de início do desafio.', example: '2024-01-15T00:00:00.000Z' })
+    @Expose()
+    startDate: Date;
+
+    @ApiProperty({ description: 'Número de Provas de Conceito (PoCs) ligadas a este desafio.' })
+    @Expose()
+    @Transform(({ obj }) => obj._count?.pocs, { toClassOnly: true })
+    pocCount: number;
+}

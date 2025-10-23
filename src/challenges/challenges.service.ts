@@ -23,7 +23,27 @@ export class ChallengesService {
       }
     })
   }
+  async findChallengesPaginated(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const take = limit;
 
+    return await this.prisma.challenge.findMany({
+      skip: skip,
+      take: take,
+      select: {
+        id: true,
+        name: true,
+        sector: true,
+        status: true,
+        startDate: true,
+        _count: {
+          select: {
+            pocs: true,
+          },
+        },
+      },
+    });
+  }
   async findAllByEnterprise(corporationId: string) {
     return await this.prisma.challenge.findMany({
       where: { corporationId },
