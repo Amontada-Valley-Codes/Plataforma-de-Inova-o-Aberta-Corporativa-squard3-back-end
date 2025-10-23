@@ -202,6 +202,11 @@ model Evaluation {
   evaluator   User      @relation(fields: [evaluatorId], references: [id], onDelete: Cascade)
 }
 
+enum statusPOC {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
 model ProofOfConcept {
   id            String      @id @default(uuid())
   title         String
@@ -211,6 +216,7 @@ model ProofOfConcept {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   
+  status statusPOC @default(PENDING)
 
   challengeId   String
   challenge     Challenge   @relation(fields: [challengeId], references: [id])
