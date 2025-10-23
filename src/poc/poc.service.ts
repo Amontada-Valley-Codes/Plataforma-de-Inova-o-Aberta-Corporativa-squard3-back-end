@@ -55,6 +55,7 @@ export class PocService {
         startupId: true,
         createdById: true,
         filePath: true,
+        status:true,
         startup: {
           select: {
             name: true,
@@ -77,6 +78,7 @@ export class PocService {
         startupId: true,
         createdById: true,
         filePath: true,
+        status:true,
         startup: {
           select: {
             name: true,

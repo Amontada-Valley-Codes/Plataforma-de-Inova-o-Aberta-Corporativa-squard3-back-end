@@ -55,6 +55,8 @@ export class PocResponseDto {
         return null;
     })
     filePath: string;
+
+    status:string;
    
     @ApiProperty({ type: () => PocStartupResponseDto, description: 'Informações simplificadas da Startup.' })
     @Expose()
