@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FileService } from '../file/file.service';
 import { CreatePocDto } from './dto/create-poc.dto';
-import { ProofOfConcept } from '@prisma/client';
+import { ProofOfConcept, statusPOC } from '@prisma/client';
 import { FileObject } from 'src/file/interfaces/fileObject.interface';
 import { UploadPocDto } from './dto/upload-poc.dto';
 import { PocCreateInput } from './interfaces/poc-create-input.interface';
+import { PocResponseDto } from './dto/PocResponseDto.dto';
 
 @Injectable()
 export class PocService {
@@ -93,6 +94,20 @@ export class PocService {
     }
     return poc
   }
+
+  async updateStatus(id: string, newStatus: statusPOC): Promise<ProofOfConcept> {
+    const existingPoC = await this.prisma.proofOfConcept.findUnique({ where: { id } });
+
+    if (!existingPoC) {
+      throw new NotFoundException(`ProofOfConcept com ID ${id} não encontrado.`);
+    }
+
+    return await this.prisma.proofOfConcept.update({
+      where: { id },
+      data: { status: newStatus },
+    });
+
+  }    
 
   async delete(id: string): Promise<ProofOfConcept> {
     const poc = await this.prisma.proofOfConcept.findUnique({

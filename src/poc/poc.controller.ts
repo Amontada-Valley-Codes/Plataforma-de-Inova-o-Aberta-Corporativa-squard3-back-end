@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseInterceptors, UploadedFile, Delete, Param, HttpStatus, BadRequestException, HttpCode, UseGuards, Get, NotFoundException } from '@nestjs/common';
+import { Controller, Post, Body, UseInterceptors, UploadedFile, Delete, Param, HttpStatus, BadRequestException, HttpCode, UseGuards, Get, NotFoundException, Patch } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CreatePocDto } from './dto/create-poc.dto';
 import { PocService } from './poc.service';
@@ -10,6 +10,7 @@ import { multerConfig } from 'src/file/multer-config';
 import { multerOptions } from 'src/file/uploads.config';
 import { plainToInstance } from 'class-transformer';
 import { PocResponseDto } from './dto/PocResponseDto.dto';
+import { UpdatePocStatusDto } from './dto/update-poc-status.dto';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('poc')
@@ -75,6 +76,20 @@ export class PocController {
     return plainToInstance(PocResponseDto, poc, {
       excludeExtraneousValues: true
     })
+  }
+  @Patch(':id/status')
+  @ApiOperation({ summary: 'Atualiza o status de um Proof of Concept (PoC) pelo ID.' })
+  @ApiParam({ name: 'id', description: 'ID (UUID) do Proof of Concept a ser atualizado.', type: 'string', example: 'a1b2c3d4-e5f6-7890-1234-567890abcdef' })
+  @ApiBody({ type: UpdatePocStatusDto, description: 'O objeto contendo o novo status.' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Status do PoC atualizado com sucesso.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'PoC com o ID fornecido não foi encontrado.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Dados de entrada inválidos (ex: status fora do enum).' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() updateStatusDto: UpdatePocStatusDto,
+  ) {
+
+    return await this.pocService.updateStatus(id, updateStatusDto.status);
   }
 
   @Delete(':id')
