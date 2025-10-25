@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, HttpStatus } from '@nestjs/common';
 import { VotesService } from './votes.service';
 import { CreateVoteDto } from './dto/create-vote.dto';
 import { GetUser } from 'src/decorators/user.decorator';
@@ -34,5 +34,31 @@ export class VotesController {
   async count(@Param('commentId') commentId: string) {
     const total = await this.votesService.countVotesByChallenge(commentId)
     return { commentId, total }
+  }
+
+  @Get(':commentId/voted')
+  @ApiOperation({ summary: 'Verifica o status de voto do usuário em um comentário.' })
+  @ApiResponse({ 
+    status: HttpStatus.OK, 
+    description: 'Retorna TRUE se o usuário votou, FALSE caso contrário.',
+    schema: {
+        example: { hasVoted: true } 
+    }
+  })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Token JWT ausente ou inválido.' })
+  @ApiParam({ 
+    name: 'commentId', 
+    description: 'O ID único do comentário a ser verificado.', 
+    type: 'string', 
+    example: 'a1b2c3d4-e5f6-g7h8-i9j0-k1l2m3n4o5p6' 
+  })
+  async getVoteStatusSimple(
+    @Param('commentId') commentId: string,
+    @GetUser() user: any,
+  ): Promise<{ hasVoted: boolean }> {
+
+    const hasVoted = await this.votesService.hasUserVoted(user.userId, commentId);
+
+    return { hasVoted }; 
   }
 }

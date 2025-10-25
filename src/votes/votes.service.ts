@@ -25,6 +25,22 @@ export class VotesService {
     })
   }
 
+  async hasUserVoted(userId: string, commentId: string): Promise<boolean> {
+    const vote = await this.prisma.vote.findUnique({
+      where: {
+        userId_commentId: {
+          userId: userId,
+          commentId: commentId,
+        },
+      },
+      select: {
+        id: true,
+      },
+    });
+    
+    return !!vote;
+}
+
   async remove(commentId: string, userId: string): Promise<Vote> {
     const vote = await this.prisma.vote.findUnique({
       where: { userId_commentId: { userId, commentId } },
