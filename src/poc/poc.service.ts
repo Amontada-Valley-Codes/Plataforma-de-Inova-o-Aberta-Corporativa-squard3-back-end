@@ -24,14 +24,15 @@ export class PocService {
 
       const finalInput: PocCreateInput = {
         ...data,
-        createdById, 
-        startupId,
         filePath: fileResult.filename,
       };
 
       const poc = await this.prisma.proofOfConcept.create({
-        data: finalInput,
-
+        data:{
+          ...finalInput,
+          createdById, 
+          startupId,
+        }
       });
 
       return poc;
