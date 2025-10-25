@@ -85,7 +85,7 @@ async findChallengesPaginatedByEnterprise(page: number, limit: number,corporatio
       where: { corporationId },
       include: {
         _count: {
-          select: { comments: true, votes: true }
+          select: { comments: true }
         }
       }
     })

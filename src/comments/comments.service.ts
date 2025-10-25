@@ -35,6 +35,9 @@ export class CommentsService {
             role:true
           },
         },
+        _count: {
+          select: { votes: true }
+        }
       },
       orderBy: { createdAt: "desc" }
     })
@@ -50,6 +53,9 @@ export class CommentsService {
             role:true
           },
         },
+         _count: {
+          select: { votes: true }
+        }
       },
     })
     if (!comment) throw new NotFoundException('Comentário não encontrado')
