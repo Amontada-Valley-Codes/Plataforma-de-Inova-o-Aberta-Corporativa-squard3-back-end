@@ -27,6 +27,17 @@ export class PocService {
         filePath: fileResult.filename,
       };
 
+    if (finalInput.challengeId) {
+        const challengeExists = await this.prisma.challenge.findUnique({
+            where: { id: finalInput.challengeId },
+            select: { id: true },
+        });
+
+        if (!challengeExists) {
+            throw new NotFoundException(`Desafio com ID "${finalInput.challengeId}" não encontrado.`);
+        }
+    }
+
       const poc = await this.prisma.proofOfConcept.create({
         data:{
           ...finalInput,
