@@ -29,7 +29,7 @@ export class StartupsService {
     const jsonPath = path.join(__dirname, '..', '..', 'startups.json');
     try {
       const data: Startup[] = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
-      const senhaPadrao = 'startup1342';
+      const senhaPadrao = process.env.STARTUP_INITIAL_PASSWORD || 'Startup1342@';
       const hashedPassword = await bcrypt.hash(senhaPadrao, 10);
 
       console.log(`Iniciando importação de ${data.length} startups...`);
@@ -51,6 +51,7 @@ export class StartupsService {
             await this.prisma.user.upsert({
               where: { email: userEmail },
               update: { 
+                password:hashedPassword,
                 startupId: startup.id,
                 role: UserRole.STARTUP_MEMBER 
               },
