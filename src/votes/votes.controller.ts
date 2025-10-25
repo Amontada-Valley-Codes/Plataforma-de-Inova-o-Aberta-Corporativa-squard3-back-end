@@ -12,28 +12,27 @@ export class VotesController {
   constructor(private readonly votesService: VotesService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Votar em um desafio' })
-  @ApiBody({ type: CreateVoteDto, description: 'O ID do desafio'})
+  @ApiOperation({ summary: 'Votar em um comentário' })
+  @ApiBody({ type: CreateVoteDto })
   @ApiResponse({ status: 201, description: 'Voto criado (ou já existente retornado).' })
   async create(@Body() data: CreateVoteDto, @GetUser() user: any) {
     return this.votesService.create(data, user.userId);
   }
 
-  @Delete(':challengeId')
-  @ApiOperation({ summary: 'Remover voto do usuário para um desafio' })
-  @ApiParam({ name: 'challengeId', description: 'ID do desafio cujo voto do usuário será removido.', type: String, example: '6516d00632a8290f6b86022e' })
+  @Delete(':commentId')
+  @ApiOperation({ summary: 'Remover voto do usuário para um comentário' })
+  @ApiParam({ name: 'commentId', description: 'ID do comentario cujo voto do usuário será removido.', type: String, example: '6516d00632a8290f6b86022e' })
   @ApiResponse({ status: 200, description: 'Voto removido.' })
-  remove(@Param('challengeId') challengeId: string, @GetUser() user: any) {
-    return this.votesService.remove(challengeId, user.userId);
+  remove(@Param('commentId') commentId: string, @GetUser() user: any) {
+    return this.votesService.remove(commentId, user.userId);
   }
 
-  @Get(':challengeId/count')
-  @ApiOperation({ summary: 'Contagem de votos de um desafio' })
-  @ApiParam({ name: 'challengeId', description: 'ID do desafio para o qual a contagem de votos será retornada.', type: String, example: '6516d00632a8290f6b86022e' })
-
+  @Get(':commentId/count')
+  @ApiOperation({ summary: 'Contagem de votos de um comentário' })
+  @ApiParam({ name: 'commentId', description: 'ID do comentário para o qual a contagem de votos será retornada.', type: String, example: '6516d00632a8290f6b86022e' })
   @ApiResponse({ status: 200, description: 'Número de votos retornado.' })
-  async count(@Param('challengeId') challengeId: string) {
-    const total = await this.votesService.countVotesByChallenge(challengeId)
-    return { challengeId, total }
+  async count(@Param('commentId') commentId: string) {
+    const total = await this.votesService.countVotesByChallenge(commentId)
+    return { commentId, total }
   }
 }
