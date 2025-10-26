@@ -16,12 +16,4 @@ export class CreatePocDto {
   @IsNotEmpty()
   @IsUUID()
   challengeId: string;
-
-  @IsNotEmpty()
-  @IsUUID()
-  startupId: string;
-
-  @IsNotEmpty()
-  @IsUUID()
-  createdById: string; 
 }

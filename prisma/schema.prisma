@@ -40,7 +40,6 @@ model Challenge {
 
   connections   Connection[]
   comments      Comment[]
-  votes         Vote[]
   evaluations   Evaluation[]
   pocs          ProofOfConcept[]
 }
@@ -174,6 +173,8 @@ model Comment {
 
   challengeId String
   challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  votes       Vote[]
 }
 
 model Vote {
@@ -183,10 +184,10 @@ model Vote {
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  commentId String
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, challengeId])
+  @@unique([userId, commentId])
 }
 
 model Evaluation {
