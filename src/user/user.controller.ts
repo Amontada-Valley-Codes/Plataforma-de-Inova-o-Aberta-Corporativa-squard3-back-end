@@ -6,6 +6,7 @@ import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
 import { ManagerGuard } from 'src/auth/guards/manager.guard';
+import { AdminOrManagerGuard } from 'src/auth/guards/adminOrManager.guard';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -14,7 +15,7 @@ export class UserController {
     constructor(private readonly userSevice: UserService) {}
 
     @Get()
-    @UseGuards(AdminGuard,ManagerGuard)
+    @UseGuards(AdminOrManagerGuard)
     @ApiOperation({
         summary: "Listar todos os usuários", 
         description: "Permite que o Admin posso ver todos os usuários enquanto o Gestor ver todos da sua empresa"
@@ -32,7 +33,7 @@ export class UserController {
     }
 
     @Get(':id')
-    @UseGuards(AdminGuard,ManagerGuard)
+    @UseGuards(AdminOrManagerGuard)
     @ApiOperation({
         summary: "Listar usuário pelo Id",
         description: "Permite mostra um usuário pelo Id"
@@ -44,7 +45,7 @@ export class UserController {
     }
 
     @Delete(':id')
-    @UseGuards(AdminGuard,ManagerGuard)
+    @UseGuards(AdminOrManagerGuard)
     @ApiOperation({
         summary: "Deleta um usuário",
         description: "Permite deleta um usuário pelo Id"

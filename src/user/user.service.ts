@@ -41,36 +41,142 @@ export class UserService {
     }
 
     async getAllUser() {
-        return this.prisma.user.findMany()
+        const users = await this.prisma.user.findMany({
+            select: {
+                name: true,
+                email: true,
+                role: true,
+                corporation: {
+                    select: {
+                        id: true,
+                        legalName: true,
+                    },
+                },
+                startup: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        });
+
+        return users.map((user) => {
+            const { corporation, startup, ...rest } = user;
+
+            if (corporation) {
+                return { ...rest, enterprise: { id: corporation.id, name: corporation.legalName } };
+            }
+
+            if (startup) {
+                return { ...rest, startup: { id: startup.id, name: startup.name } };
+            }
+
+            return rest
+        });
+
     }
 
     async getAllUserByCorporation(corporationId: string) {
-        return this.prisma.user.findMany({ where: { corporationId } })
+        return this.prisma.user.findMany({
+            where: { corporationId },
+            select: {
+                name: true,
+                email: true,
+                role: true,
+                corporation: {
+                    select: {
+                        id: true,
+                        legalName: true,
+                    },
+                },
+            },
+        });
     }
 
     async getUserById(id: string) {
-        const userExists = await this.prisma.user.findUnique({
-            where: { id },
-        });
+    const user = await this.prisma.user.findUnique({
+        where: { id },
+        select: {
+            name: true,
+            email: true,
+            role: true,
+            corporation: {
+                select: {
+                    id: true,
+                    legalName: true,
+                },
+            },
+            startup: {
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+        },
+    });
 
-        if (!userExists) {
-            throw new NotFoundException(`Usuário com id ${id} não encontrado`);
-        }
-
-        return userExists
+    if (!user) {
+        throw new NotFoundException(`Usuário com id ${id} não encontrado`);
     }
+
+    const { corporation, startup, ...rest } = user;
+
+    if (corporation) {
+        return { ...rest, enterprise: { id: corporation.id, name: corporation.legalName } };
+    }
+
+    if (startup) {
+        return { ...rest, startup: { id: startup.id, name: startup.name } };
+    }
+
+    return rest;
+}
 
     async deleteUser(id: string) {
-        const userExists = await this.prisma.user.findUnique({
-            where: { id },
-        });
+    const userExists = await this.prisma.user.findUnique({
+        where: { id },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            corporation: {
+                select: { id: true, legalName: true },
+            },
+            startup: {
+                select: { id: true, name: true },
+            },
+        },
+    });
 
-        if (!userExists) {
-            throw new NotFoundException(`Usuário com id ${id} não encontrado`);
-        }
-
-        return this.prisma.user.delete({
-            where: { id },
-        });
+    if (!userExists) {
+        throw new NotFoundException(`Usuário com id ${id} não encontrado`);
     }
+
+    await this.prisma.user.delete({ where: { id } });
+
+    const { corporation, startup, ...rest } = userExists;
+
+    if (corporation) {
+        return {
+            message: `Usuário ${userExists.name} foi deletado com sucesso.`,
+            ...rest,
+            corporation: { id: corporation.id, name: corporation.legalName },
+        };
+    }
+
+    if (startup) {
+        return {
+            message: `Usuário ${userExists.name} foi deletado com sucesso.`,
+            ...rest,
+            startup: { id: startup.id, nome: startup.name },
+        };
+    }
+
+    return {
+        message: `Usuário ${userExists.name} foi deletado com sucesso.`,
+        ...rest,
+    };
+}
 }
