@@ -48,7 +48,7 @@ export class PocController {
     if (!file) {
       throw new BadRequestException('O arquivo PDF da Prova de Conceito é obrigatório.');
     }
-    return this.pocService.create(body, file,user.userId,user.startupId);
+    return await this.pocService.create(body, file,user.userId,user.startupId);
   }
   @Get()
   @ApiOperation({ summary: 'Lista todas as Provas de Conceito (POCs).' })
@@ -60,7 +60,7 @@ export class PocController {
   async findAll() {
     const poc = await this.pocService.findAll();
 
-    return plainToInstance(PocResponseDto, poc, {
+    return await plainToInstance(PocResponseDto, poc, {
       excludeExtraneousValues: true
     })
   }
@@ -73,7 +73,7 @@ export class PocController {
   async findOne(@Param('id') id: string) {
     const poc = await this.pocService.findOne(id);
     
-    return plainToInstance(PocResponseDto, poc, {
+    return await plainToInstance(PocResponseDto, poc, {
       excludeExtraneousValues: true
     })
   }
@@ -118,7 +118,7 @@ export class PocController {
       throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
     }
 
-    return this.pocService.findPaginedPocByCorporation(page, limit, user.corporationId);
+    return await this.pocService.findPaginedPocByCorporation(page, limit, user.corporationId);
 
   }
   
@@ -162,7 +162,7 @@ export class PocController {
             throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
         }
 
-        return this.pocService.findPaginedAllPoc(page, limit);
+        return await this.pocService.findPaginedAllPoc(page, limit);
     }
 
   @Patch(':id/status')
