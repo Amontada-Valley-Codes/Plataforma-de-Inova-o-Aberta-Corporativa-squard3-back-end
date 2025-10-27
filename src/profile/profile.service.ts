@@ -20,11 +20,15 @@ export class ProfileService {
           select: {
             id: true,
             tradingName: true,
+            legalName:true,
             cnpj: true,
             generalEmail: true,
             foundationDate: true,
             website: true,
-            sector: true
+            sector: true,
+            mainAddress:true,
+            size:true,
+            mainPhone:true
           }
         },
         startup: {
@@ -33,7 +37,8 @@ export class ProfileService {
             cnpj: true,
             name: true,
             contactEmail: true,
-            areaOfExpertise: true
+            areaOfExpertise: true,
+            location:true
           }
         }
       },
