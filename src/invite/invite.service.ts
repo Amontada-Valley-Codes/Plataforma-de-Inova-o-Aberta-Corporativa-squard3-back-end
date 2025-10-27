@@ -1,8 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
-import { sign } from 'jsonwebtoken';
+import { sign, verify } from 'jsonwebtoken';
 import { UserRole } from '@prisma/client';
 import { EnterpriseService } from '../enterprise/enterprise.service';
+
+interface InvitePayload {
+    email: string;
+    role: UserRole;
+    corporationId: string;
+}
 
 @Injectable()
 export class InviteService {
@@ -49,9 +55,33 @@ export class InviteService {
 </div>`,
             });
         } catch (err) {
-            throw new BadRequestException('Falha ao enviar e-mail')
+            console.log(err)
+            throw new BadRequestException('Falha ao enviar e-mail:'+err)
         }
 
         return { inviteLink };
+    }
+    
+    async validateInviteToken(token: string): Promise<InvitePayload> {
+        const jwtSecret = process.env.SECRET_KEY;
+
+        if (!jwtSecret) {
+            throw new Error("SECRET_KEY não está definida");
+        }
+
+        try {
+            const payload = verify(token, jwtSecret) as InvitePayload;
+
+            return payload;
+
+        } catch (error) {
+            if (error.name === 'TokenExpiredError') {
+                throw new BadRequestException('O convite expirou.');
+            }
+            if (error.name === 'JsonWebTokenError') {
+                throw new BadRequestException('Token de convite inválido.');
+            }
+            throw new BadRequestException('Falha na validação do token.');
+        }
     }
 }

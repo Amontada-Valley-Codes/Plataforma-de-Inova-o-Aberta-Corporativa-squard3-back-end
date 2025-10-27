@@ -8,26 +8,42 @@ export class VotesService {
   constructor(private prisma: PrismaService) {}
 
   async create(data: CreateVoteDto, userId: string): Promise<Vote> {
-    const { challengeId } = data
+    const { commentId } = data
 
-    const challenge = await this.prisma.challenge.findUnique({
-      where: { id: challengeId }
+    const comment = await this.prisma.comment.findUnique({
+      where: { id: commentId }
     })
-    if(!challenge) throw new NotFoundException('Desafio não encontrado')
+    if(!comment) throw new NotFoundException('Desafio não encontrado')
 
     const existingVote = await this.prisma.vote.findUnique({
-      where: { userId_challengeId: { userId, challengeId } },
+      where: { userId_commentId: { userId, commentId } },
     })
     if (existingVote) throw new ConflictException('Usuário já votou neste desafio')
 
     return this.prisma.vote.create({
-      data: { userId, challengeId },
+      data: { userId, commentId },
     })
   }
 
-  async remove(challengeId: string, userId: string): Promise<Vote> {
+  async hasUserVoted(userId: string, commentId: string): Promise<boolean> {
     const vote = await this.prisma.vote.findUnique({
-      where: { userId_challengeId: { userId, challengeId } },
+      where: {
+        userId_commentId: {
+          userId: userId,
+          commentId: commentId,
+        },
+      },
+      select: {
+        id: true,
+      },
+    });
+    
+    return !!vote;
+}
+
+  async remove(commentId: string, userId: string): Promise<Vote> {
+    const vote = await this.prisma.vote.findUnique({
+      where: { userId_commentId: { userId, commentId } },
     })
 
     if (!vote) throw new NotFoundException('Voto não encontrado')
@@ -37,9 +53,9 @@ export class VotesService {
     })
   }
 
-  async countVotesByChallenge(challengeId: string): Promise<number> {
+  async countVotesByChallenge(commentId: string): Promise<number> {
     return this.prisma.vote.count({
-      where: { challengeId },
+      where: { commentId },
     })
   }
 }

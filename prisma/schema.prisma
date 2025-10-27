@@ -22,22 +22,33 @@ enum FunnelStage {
 }
 
 model Challenge {
-  id            String        @id @default(uuid())
+  id            String          @id @default(uuid())
   name          String
-  startDate     DateTime
-  endDate       DateTime
-  theme         String
+  startDate     DateTime      @db.Date
+  endDate       DateTime      @db.Date
+  sector        challengeSector
+  description   String
   publishOption PublishOption
 
   corporationId String
-  corporation   Corporation @relation(fields: [corporationId], references: [id])
+  corporation   Corporation     @relation(fields: [corporationId], references: [id], onDelete: Cascade)
 
   status FunnelStage @default(GENERATION)
 
-  connections Connection[]
-  comments    Comment[]
-  votes       Vote[]
-  evaluations Evaluation[]
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  connections   Connection[]
+  comments      Comment[]
+  evaluations   Evaluation[]
+  pocs          ProofOfConcept[]
+}
+enum challengeSector {
+  HEALTH
+  EDUCATION
+  TECHNOLOGY
+  FINANCIAL
+  SALES
 }
 
 enum PublishOption {
@@ -59,10 +70,11 @@ model Startup {
   pitch           String
   links           String[]
   reason          String?
-  StartupStatus StartupStatus @default(PENDING)
+  StartupStatus   StartupStatus @default(PENDING)
   
-  connections Connection[]
-  users       User[]
+  connections     Connection[]
+  users           User[]
+  pocs            ProofOfConcept[]
 }
 
 enum StartupStatus {
@@ -80,45 +92,47 @@ enum MaturityStage {
 }
 
 model Corporation {
-  id             String    @id @default(uuid())
-  cnpj           String    @unique @db.VarChar(18)
-  legalName      String    @db.VarChar(255)
-  tradingName    String?   @db.VarChar(255)
-  foundationDate DateTime? @db.Date
-  logo           Json
+  id              String    @id @default(uuid())
+  cnpj            String    @unique @db.VarChar(18)
+  legalName       String    @db.VarChar(255)
+  tradingName     String?   @db.VarChar(255)
+  foundationDate  DateTime? @db.Date
+  logo            Json
 
-  mainAddress String @db.VarChar(255)
+  mainAddress     String    @db.VarChar(255)
 
-  mainPhone    String? @db.VarChar(20)
-  generalEmail String? @db.VarChar(150)
-  website      String? @db.VarChar(255)
-  sector       String  @db.VarChar(100)
-  size         String  @db.VarChar(50)
+  mainPhone       String?   @db.VarChar(20)
+  generalEmail    String?   @db.VarChar(150)
+  website         String?   @db.VarChar(255)
+  sector          String    @db.VarChar(100)
+  size            String    @db.VarChar(50)
 
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  challenges Challenge[]
-  users      User[]
+  challenges      Challenge[]
+  users           User[]
 }
 
 model User {
-  id       String   @id @default(uuid())
-  name     String
-  email    String   @unique
-  password String
-  role     UserRole @default(COMMON)
+  id            String            @id @default(uuid())
+  name          String
+  email         String            @unique
+  password      String
+  role          UserRole          @default(COMMON)
 
   corporationId String?
-  corporation   Corporation? @relation(fields: [corporationId], references: [id])
+  corporation   Corporation?      @relation(fields: [corporationId], references: [id], onDelete: Cascade)
 
-  startupId String?
-  startup   Startup? @relation(fields: [startupId], references: [id])
+  startupId     String?
+  startup       Startup?          @relation(fields: [startupId], references: [id], onDelete: Cascade)
 
-  comments    Comment[]
-  votes       Vote[]
-  evaluations Evaluation[]
+  comments      Comment[]
+  votes         Vote[]
+  evaluations   Evaluation[]
+  pocs          ProofOfConcept[]
+  challenges Challenge[]
 }
 
 enum UserRole {
@@ -130,15 +144,15 @@ enum UserRole {
 }
 
 model Connection {
-  id        String           @id @default(uuid())
-  status    ConnectionStatus
-  createdAt DateTime         @default(now())
+  id          String            @id @default(uuid())
+  status      ConnectionStatus
+  createdAt   DateTime          @default(now())
 
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge         @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 
-  startupId String
-  startup   Startup @relation(fields: [startupId], references: [id])
+  startupId   String
+  startup     Startup           @relation(fields: [startupId], references: [id], onDelete: Cascade)
 
   @@unique([challengeId, startupId])
 }
@@ -150,39 +164,67 @@ enum ConnectionStatus {
 }
 
 model Comment {
-  id        String   @id @default(uuid())
-  content   String
-  createdAt DateTime @default(now())
+  id          String    @id @default(uuid())
+  content     String
+  createdAt   DateTime  @default(now())
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  votes       Vote[]
 }
 
 model Vote {
-  id        String   @id @default(uuid())
-  createdAt DateTime @default(now())
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  commentId String
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, challengeId])
+  @@unique([userId, commentId])
 }
 
 model Evaluation {
-  id       String  @id @default(uuid())
-  criteria Json
-  score    Int?
-  feedback String?
+  id          String    @id @default(uuid())
+  criteria    Json
+  score       Int?
+  feedback    String?
 
   challengeId String
-  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 
   evaluatorId String
-  evaluator   User   @relation(fields: [evaluatorId], references: [id])
+  evaluator   User      @relation(fields: [evaluatorId], references: [id], onDelete: Cascade)
+}
+
+enum statusPOC {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+model ProofOfConcept {
+  id            String      @id @default(uuid())
+  title         String
+  description   String
+  contactPerson String
+  filePath      String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  
+  status statusPOC @default(PENDING)
+
+  challengeId   String
+  challenge     Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  startupId     String
+  startup       Startup     @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  createdById   String
+  createdBy     User        @relation(fields: [createdById], references: [id], onDelete: Cascade)
 }

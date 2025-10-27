@@ -31,17 +31,33 @@ export class CommentsService {
       include: {
         user: {
           select: {
-            id: true,
             name: true,
+            role:true
           },
         },
+        _count: {
+          select: { votes: true }
+        }
       },
       orderBy: { createdAt: "desc" }
     })
   }
 
   async findOne(id: string): Promise<Comment> {
-    const comment = await this.prisma.comment.findUnique({ where: { id } })
+    const comment = await this.prisma.comment.findUnique({ 
+    where: { id },
+      include: {
+        user: {
+          select: {
+            name: true,
+            role:true
+          },
+        },
+         _count: {
+          select: { votes: true }
+        }
+      },
+    })
     if (!comment) throw new NotFoundException('Comentário não encontrado')
 
     return comment

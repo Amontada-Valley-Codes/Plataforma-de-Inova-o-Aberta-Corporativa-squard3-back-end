@@ -35,7 +35,7 @@ async function bootstrap() {
     })
   )
   app.enableCors({
-    origin: process.env.FRONT_END || 'http://localhost:3000', 
+    origin: [ process.env.FRONT_END , 'http://localhost:3000' ], 
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', 
     credentials: true, 
   });
