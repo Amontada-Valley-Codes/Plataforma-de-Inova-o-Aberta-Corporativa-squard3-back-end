@@ -43,6 +43,7 @@ export class UserService {
     async getAllUser() {
         const users = await this.prisma.user.findMany({
             select: {
+                id: true,
                 name: true,
                 email: true,
                 role: true,
@@ -64,15 +65,15 @@ export class UserService {
         return users.map((user) => {
             const { corporation, startup, ...rest } = user;
 
+            let enterprise: { id: string; name: string | null } | null = null;
+
             if (corporation) {
-                return { ...rest, enterprise: { id: corporation.id, name: corporation.tradingName } };
+                enterprise = { id: corporation.id, name: corporation.tradingName };
+            } else if (startup) {
+                enterprise = { id: startup.id, name: startup.name };
             }
 
-            if (startup) {
-                return { ...rest, startup: { id: startup.id, name: startup.name } };
-            }
-
-            return rest
+            return { ...rest, enterprise };
         });
 
     }
@@ -81,6 +82,7 @@ export class UserService {
         return this.prisma.user.findMany({
             where: { corporationId },
             select: {
+                id: true,
                 name: true,
                 email: true,
                 role: true,
@@ -95,88 +97,81 @@ export class UserService {
     }
 
     async getUserById(id: string) {
-    const user = await this.prisma.user.findUnique({
-        where: { id },
-        select: {
-            name: true,
-            email: true,
-            role: true,
-            corporation: {
-                select: {
-                    id: true,
-                    tradingName: true,
+        const user = await this.prisma.user.findUnique({
+            where: { id },
+            select: {
+                name: true,
+                email: true,
+                role: true,
+                corporation: {
+                    select: {
+                        id: true,
+                        tradingName: true,
+                    },
+                },
+                startup: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
                 },
             },
-            startup: {
-                select: {
-                    id: true,
-                    name: true,
-                },
-            },
-        },
-    });
+        });
 
-    if (!user) {
-        throw new NotFoundException(`Usuário com id ${id} não encontrado`);
+        if (!user) {
+            throw new NotFoundException(`Usuário com id ${id} não encontrado`);
+        }
+
+        const { corporation, startup, ...rest } = user;
+
+        let enterprise: { id: string; name: string | null } | null = null;
+
+        if (corporation) {
+            enterprise = { id: corporation.id, name: corporation.tradingName };
+        } else if (startup) {
+            enterprise = { id: startup.id, name: startup.name };
+        }
+
+        return { ...rest, enterprise };
     }
-
-    const { corporation, startup, ...rest } = user;
-
-    if (corporation) {
-        return { ...rest, enterprise: { id: corporation.id, name: corporation.tradingName } };
-    }
-
-    if (startup) {
-        return { ...rest, startup: { id: startup.id, name: startup.name } };
-    }
-
-    return rest;
-}
 
     async deleteUser(id: string) {
-    const userExists = await this.prisma.user.findUnique({
-        where: { id },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            corporation: {
-                select: { id: true, tradingName: true },
+        const userExists = await this.prisma.user.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                corporation: {
+                    select: { id: true, tradingName: true },
+                },
+                startup: {
+                    select: { id: true, name: true },
+                },
             },
-            startup: {
-                select: { id: true, name: true },
-            },
-        },
-    });
+        });
 
-    if (!userExists) {
-        throw new NotFoundException(`Usuário com id ${id} não encontrado`);
-    }
+        if (!userExists) {
+            throw new NotFoundException(`Usuário com id ${id} não encontrado`);
+        }
 
-    await this.prisma.user.delete({ where: { id } });
+        await this.prisma.user.delete({ where: { id } });
 
-    const { corporation, startup, ...rest } = userExists;
+        const { corporation, startup, ...rest } = userExists;
 
-    if (corporation) {
+        let enterprise: { id: string; name: string | null } | null = null;
+
+        if (corporation) {
+            enterprise = { id: corporation.id, name: corporation.tradingName };
+        } else if (startup) {
+            enterprise = { id: startup.id, name: startup.name };
+        }
+
         return {
             message: `Usuário ${userExists.name} foi deletado com sucesso.`,
             ...rest,
-            corporation: { id: corporation.id, name: corporation.tradingName },
+            enterprise,
         };
     }
-
-    if (startup) {
-        return {
-            message: `Usuário ${userExists.name} foi deletado com sucesso.`,
-            ...rest,
-            startup: { id: startup.id, nome: startup.name },
-        };
-    }
-
-    return {
-        message: `Usuário ${userExists.name} foi deletado com sucesso.`,
-        ...rest,
-    };
-}
 }
