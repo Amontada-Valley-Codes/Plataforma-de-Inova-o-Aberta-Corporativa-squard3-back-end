@@ -79,7 +79,7 @@ export class UserService {
     }
 
     async getAllUserByCorporation(corporationId: string) {
-        return this.prisma.user.findMany({
+         const users = await this.prisma.user.findMany({
             where: { corporationId },
             select: {
                 id: true,
@@ -94,6 +94,19 @@ export class UserService {
                 },
             },
         });
+
+        return users.map((user) => {
+            const { corporation, ...rest } = user;
+
+            let enterprise: { id: string; name: string | null } | null = null;
+
+            if (corporation) {
+                enterprise = { id: corporation.id, name: corporation.tradingName };
+            }
+
+            return { ...rest, enterprise };
+        });
+
     }
 
     async getUserById(id: string) {
