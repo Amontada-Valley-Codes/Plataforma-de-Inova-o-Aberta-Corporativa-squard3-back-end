@@ -49,7 +49,7 @@ export class UserService {
                 corporation: {
                     select: {
                         id: true,
-                        legalName: true,
+                        tradingName: true,
                     },
                 },
                 startup: {
@@ -65,7 +65,7 @@ export class UserService {
             const { corporation, startup, ...rest } = user;
 
             if (corporation) {
-                return { ...rest, enterprise: { id: corporation.id, name: corporation.legalName } };
+                return { ...rest, enterprise: { id: corporation.id, name: corporation.tradingName } };
             }
 
             if (startup) {
@@ -87,7 +87,7 @@ export class UserService {
                 corporation: {
                     select: {
                         id: true,
-                        legalName: true,
+                        tradingName: true,
                     },
                 },
             },
@@ -104,7 +104,7 @@ export class UserService {
             corporation: {
                 select: {
                     id: true,
-                    legalName: true,
+                    tradingName: true,
                 },
             },
             startup: {
@@ -123,7 +123,7 @@ export class UserService {
     const { corporation, startup, ...rest } = user;
 
     if (corporation) {
-        return { ...rest, enterprise: { id: corporation.id, name: corporation.legalName } };
+        return { ...rest, enterprise: { id: corporation.id, name: corporation.tradingName } };
     }
 
     if (startup) {
@@ -142,7 +142,7 @@ export class UserService {
             email: true,
             role: true,
             corporation: {
-                select: { id: true, legalName: true },
+                select: { id: true, tradingName: true },
             },
             startup: {
                 select: { id: true, name: true },
@@ -162,7 +162,7 @@ export class UserService {
         return {
             message: `Usuário ${userExists.name} foi deletado com sucesso.`,
             ...rest,
-            corporation: { id: corporation.id, name: corporation.legalName },
+            corporation: { id: corporation.id, name: corporation.tradingName },
         };
     }
 
