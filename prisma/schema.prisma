@@ -220,11 +220,11 @@ model ProofOfConcept {
   status statusPOC @default(PENDING)
 
   challengeId   String
-  challenge     Challenge   @relation(fields: [challengeId], references: [id])
+  challenge     Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 
   startupId     String
-  startup       Startup     @relation(fields: [startupId], references: [id])
+  startup       Startup     @relation(fields: [startupId], references: [id], onDelete: Cascade)
 
   createdById   String
-  createdBy     User        @relation(fields: [createdById], references: [id])
+  createdBy     User        @relation(fields: [createdById], references: [id], onDelete: Cascade)
 }
