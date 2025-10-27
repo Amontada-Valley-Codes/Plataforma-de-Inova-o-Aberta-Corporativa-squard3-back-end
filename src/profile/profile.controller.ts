@@ -34,7 +34,7 @@ export class ProfileController {
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Não autorizado.' })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Requisição inválida (DTO mal formatado).' })
   update(@GetUser() user: any, @Body() updateProfileDto: UpdateProfileDto) {
-    return this.profileService.update(user.id, updateProfileDto);
+    return this.profileService.update(user.userId, updateProfileDto);
   }
 
   @Patch('password')
@@ -66,6 +66,6 @@ export class ProfileController {
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Não autorizado.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Perfil não encontrado.' })
   remove(@GetUser() user: any) {
-    return this.profileService.remove(user.id);
+    return this.profileService.remove(user.userId);
   }
 }
