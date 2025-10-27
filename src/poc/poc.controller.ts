@@ -24,55 +24,42 @@ export class PocController {
   @ApiResponse({ status: 400, description: 'Requisição inválida (arquivo ausente, tipo incorreto, ou dados inválidos).' })
   @UseInterceptors(FileInterceptor('file', multerOptions))
   @ApiBody({
-  schema: {
-    type: 'object',
-    properties: {
-      title: { type: 'string' },
-      description: { type: 'string' },
-      contactPerson: { type: 'string' },
-      challengeId: { type: 'string', format: 'uuid' },
-      file: { 
-        type: 'string', 
-        format: 'binary',
-        description: 'Arquivo PDF (máx. 10MB)',
+    schema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string' },
+        description: { type: 'string' },
+        contactPerson: { type: 'string' },
+        challengeId: { type: 'string', format: 'uuid' },
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'Arquivo PDF (máx. 10MB)',
+        },
       },
+      required: ['title', 'description', 'contactPerson', 'challengeId', 'file',],
     },
-    required: ['title', 'description','contactPerson','challengeId', 'file',], 
-  },
-})
+  })
   async create(
     @Body() body: CreatePocDto,
     @UploadedFile() file: Express.Multer.File,
-    @GetUser() user:any
+    @GetUser() user: any
   ) {
     if (!file) {
       throw new BadRequestException('O arquivo PDF da Prova de Conceito é obrigatório.');
     }
-    return await this.pocService.create(body, file,user.userId,user.startupId);
+    return await this.pocService.create(body, file, user.userId, user.startupId);
   }
   @Get()
   @ApiOperation({ summary: 'Lista todas as Provas de Conceito (POCs).' })
-  @ApiResponse({ 
-    status: 200, 
+  @ApiResponse({
+    status: 200,
     description: 'Lista de POCs recuperada com sucesso.',
-    type:PocResponseDto
-  }) 
+    type: PocResponseDto
+  })
   async findAll() {
     const poc = await this.pocService.findAll();
 
-    return await plainToInstance(PocResponseDto, poc, {
-      excludeExtraneousValues: true
-    })
-  }
-
-  @Get(':id')
-  @ApiOperation({ summary: 'Busca uma Prova de Conceito (POC) pelo ID.' })
-  @ApiParam({ name: 'id', description: 'UUID da Prova de Conceito', type: 'string', format: 'uuid' })
-  @ApiResponse({ status: 200, description: 'POC encontrada com sucesso.', type:PocResponseDto})
-  @ApiResponse({ status: 404, description: 'POC não encontrada.' })
-  async findOne(@Param('id') id: string) {
-    const poc = await this.pocService.findOne(id);
-    
     return await plainToInstance(PocResponseDto, poc, {
       excludeExtraneousValues: true
     })
@@ -121,49 +108,62 @@ export class PocController {
     return await this.pocService.findPaginedPocByCorporation(page, limit, user.corporationId);
 
   }
-  
-  @Get('PaginedAll') 
-    @ApiOperation({
-        summary: 'Lista paginada de todos os POCs',
-        description: 'Retorna todos os Proofs of Concept de todos os desafios'
-    })
 
-    @ApiQuery({
-        name: 'page',
-        required: false,
-        type: Number,
-        description: 'Número da página. Padrão: 1',
-        example: 1
-    })
-    @ApiQuery({
-        name: 'limit',
-        required: false,
-        type: Number,
-        description: 'Número de itens por página. Padrão: 10',
-        example: 10
-    })
+  @Get('PaginedAll')
+  @ApiOperation({
+    summary: 'Lista paginada de todos os POCs',
+    description: 'Retorna todos os Proofs of Concept de todos os desafios'
+  })
 
-    @ApiResponse({
-        status: 200,
-        description: 'Lista de POCs paginada com sucesso.',
-        // type: PaginatedPocResponseDto, // Mantenha o type de resposta se definiu
-    })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    type: Number,
+    description: 'Número da página. Padrão: 1',
+    example: 1
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    type: Number,
+    description: 'Número de itens por página. Padrão: 10',
+    example: 10
+  })
 
-    @ApiResponse({
-        status: 400,
-        description: 'Os parâmetros de página ou limite são inválidos.'
-    })
-    async getPaginatedPocsAll(
-        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-        @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    ) {
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de POCs paginada com sucesso.',
+    // type: PaginatedPocResponseDto, // Mantenha o type de resposta se definiu
+  })
 
-        if (page < 1 || limit < 1) {
-            throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
-        }
+  @ApiResponse({
+    status: 400,
+    description: 'Os parâmetros de página ou limite são inválidos.'
+  })
+  async getPaginatedPocsAll(
+    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ) {
 
-        return await this.pocService.findPaginedAllPoc(page, limit);
+    if (page < 1 || limit < 1) {
+      throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
     }
+
+    return await this.pocService.findPaginedAllPoc(page, limit);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Busca uma Prova de Conceito (POC) pelo ID.' })
+  @ApiParam({ name: 'id', description: 'UUID da Prova de Conceito', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'POC encontrada com sucesso.', type: PocResponseDto })
+  @ApiResponse({ status: 404, description: 'POC não encontrada.' })
+  async findOne(@Param('id') id: string) {
+    const poc = await this.pocService.findOne(id);
+
+    return await plainToInstance(PocResponseDto, poc, {
+      excludeExtraneousValues: true
+    })
+  }
 
   @Patch(':id/status')
   @ApiOperation({ summary: 'Atualiza o status de um Proof of Concept (PoC) pelo ID.' })
