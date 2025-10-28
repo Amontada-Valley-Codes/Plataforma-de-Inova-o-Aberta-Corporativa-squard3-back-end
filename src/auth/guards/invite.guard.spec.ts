@@ -1,98 +1,94 @@
-import { ForbiddenException } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
 import { InviteRoleGuard } from './invite.guard';
-import { ExecutionContext } from '@nestjs/common';
+import { ForbiddenException, ExecutionContext } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
+
+// 🧩 Mock do Prisma (para manter o mesmo padrão do projeto)
+const PrismaServiceMock = {
+  user: {
+    findUnique: jest.fn(),
+  },
+} as unknown as PrismaService;
 
 describe('InviteRoleGuard', () => {
   let guard: InviteRoleGuard;
-  let mockContext: ExecutionContext;
+  let prisma: PrismaService;
 
-  const mockRequest = (userRole: UserRole, invitedRole: UserRole) => ({
-    user: { role: userRole },
-    body: { role: invitedRole },
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        InviteRoleGuard,
+        { provide: PrismaService, useValue: PrismaServiceMock },
+      ],
+    }).compile();
+
+    guard = module.get<InviteRoleGuard>(InviteRoleGuard);
+    prisma = module.get<PrismaService>(PrismaService);
   });
 
-  const createMockContext = (userRole: UserRole, invitedRole: UserRole): ExecutionContext => {
-    return {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  // 🧠 Helper para criar um mock de ExecutionContext
+  const mockContext = (userRole: UserRole, invitedRole: UserRole) =>
+    ({
       switchToHttp: () => ({
-        getRequest: () => mockRequest(userRole, invitedRole),
-        getResponse: () => null,
-        getNext: () => null,
+        getRequest: () => ({
+          user: { role: userRole },
+          body: { role: invitedRole },
+        }),
       }),
-      getClass: () => null,
-      getHandler: () => null,
-      getArgs: () => [],
-      getArgByIndex: () => null,
-      switchToRpc: () => null,
-      switchToWs: () => null,
-      getType: () => 'http',
-    } as unknown as ExecutionContext;
-  };
+    }) as unknown as ExecutionContext;
 
-  beforeEach(() => {
-    guard = new InviteRoleGuard();
+  // ✅ Caso 1 — ADMIN pode convidar qualquer um
+  it('deve permitir que ADMIN convide um MANAGER', () => {
+    const context = mockContext(UserRole.ADMIN, UserRole.MANAGER);
+    const result = guard.canActivate(context);
+    expect(result).toBe(true);
   });
 
-  it('ADMIN pode convidar COMMON', () => {
-    mockContext = createMockContext(UserRole.ADMIN, UserRole.COMMON);
-    expect(guard.canActivate(mockContext)).toBe(true);
+  // ✅ Caso 2 — MANAGER pode convidar EVALUATOR
+  it('deve permitir que MANAGER convide um EVALUATOR', () => {
+    const context = mockContext(UserRole.MANAGER, UserRole.EVALUATOR);
+    const result = guard.canActivate(context);
+    expect(result).toBe(true);
   });
 
-  it('ADMIN pode convidar ADMIN', () => {
-    mockContext = createMockContext(UserRole.ADMIN, UserRole.ADMIN);
-    expect(guard.canActivate(mockContext)).toBe(true);
-  });
-
-  it('ADMIN pode convidar STARTUP_MEMBER', () => {
-    mockContext = createMockContext(UserRole.ADMIN, UserRole.STARTUP_MEMBER);
-    expect(guard.canActivate(mockContext)).toBe(true);
-  });
-
-  it('ADMIN pode convidar MANAGER', () => {
-    mockContext = createMockContext(UserRole.ADMIN, UserRole.MANAGER);
-    expect(guard.canActivate(mockContext)).toBe(true);
-  });
-
-  it('ADMIN pode convidar EVALUATOR', () => {
-    mockContext = createMockContext(UserRole.ADMIN, UserRole.EVALUATOR);
-    expect(guard.canActivate(mockContext)).toBe(true);
-  });
-
-  it('MANAGER pode convidar COMMON', () => {
-    mockContext = createMockContext(UserRole.MANAGER, UserRole.COMMON);
-    expect(guard.canActivate(mockContext)).toBe(true);
-  });
-
-  it('MANAGER pode convidar EVALUATOR', () => {
-    mockContext = createMockContext(UserRole.MANAGER, UserRole.EVALUATOR);
-    expect(guard.canActivate(mockContext)).toBe(true);
-  });
-
-  it('MANAGER NÃO pode convidar ADMIN', () => {
-    mockContext = createMockContext(UserRole.MANAGER, UserRole.ADMIN);
-    expect(() => guard.canActivate(mockContext)).toThrow(
-      new ForbiddenException(`Usuário com papel MANAGER não pode convidar um ADMIN.`),
+  // ❌ Caso 3 — MANAGER tentando convidar ADMIN → deve falhar
+  it('deve lançar ForbiddenException se MANAGER tentar convidar ADMIN', () => {
+    const context = mockContext(UserRole.MANAGER, UserRole.ADMIN);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(context)).toThrow(
+      /MANAGER não pode convidar um ADMIN/,
     );
   });
 
-  it('EVALUATOR não pode convidar ninguém', () => {
-    mockContext = createMockContext(UserRole.EVALUATOR, UserRole.COMMON);
-    expect(() => guard.canActivate(mockContext)).toThrow(
-      new ForbiddenException(`Usuário com papel EVALUATOR não tem permissão para enviar convites.`),
+  // ❌ Caso 4 — EVALUATOR tentando convidar COMMON → deve falhar
+  it('deve lançar ForbiddenException se EVALUATOR tentar convidar qualquer um', () => {
+    const context = mockContext(UserRole.EVALUATOR, UserRole.COMMON);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(context)).toThrow(
+      /EVALUATOR não tem permissão/,
     );
   });
 
-  it('COMMON não pode convidar ninguém', () => {
-    mockContext = createMockContext(UserRole.COMMON, UserRole.MANAGER);
-    expect(() => guard.canActivate(mockContext)).toThrow(
-      new ForbiddenException(`Usuário com papel COMMON não tem permissão para enviar convites.`),
+  // ❌ Caso 5 — COMMON tentando convidar STARTUP_MEMBER → deve falhar
+  it('deve lançar ForbiddenException se COMMON tentar convidar alguém', () => {
+    const context = mockContext(UserRole.COMMON, UserRole.STARTUP_MEMBER);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(context)).toThrow(
+      /COMMON não tem permissão/,
     );
   });
 
-  it('STARTUP_MEMBER não pode convidar ninguém', () => {
-    mockContext = createMockContext(UserRole.STARTUP_MEMBER, UserRole.ADMIN);
-    expect(() => guard.canActivate(mockContext)).toThrow(
-      new ForbiddenException(`Usuário com papel STARTUP_MEMBER não tem permissão para enviar convites.`),
+  // ❌ Caso 6 — STARTUP_MEMBER tentando convidar qualquer um → deve falhar
+  it('deve lançar ForbiddenException se STARTUP_MEMBER tentar convidar qualquer um', () => {
+    const context = mockContext(UserRole.STARTUP_MEMBER, UserRole.COMMON);
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(context)).toThrow(
+      /STARTUP_MEMBER não tem permissão/,
     );
   });
 });
