@@ -34,7 +34,8 @@ export class AuthService {
             userId: user.id,
             email: user.email,
             role: user.role,
-           corporationId: user.corporationId
+            corporationId: user.corporationId,
+            startupId: user.startupId,
         }
 
         return {

@@ -3,4 +3,5 @@ export interface JwtPayload {
     email: string
     role: string
     corporationId: string
+    startupId: string 
 }

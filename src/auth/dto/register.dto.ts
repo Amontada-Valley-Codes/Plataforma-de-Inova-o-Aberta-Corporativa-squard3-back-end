@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { UserRole } from "@prisma/client";
-import { IsEmail, IsEnum, IsNotEmpty, IsString, ValidateIf } from "class-validator";
+import { IsEmail, IsEnum, IsNotEmpty, IsString, Matches, MinLength, ValidateIf } from "class-validator";
 
 export class RegisterUserDto {
     @ApiProperty({example: "Jefferson", description: "Nome do usuário"})
@@ -15,6 +15,10 @@ export class RegisterUserDto {
     
     @ApiProperty({ example: 'senha123', description: 'senha correta do usuário'})
     @IsString({message: 'A senha precisa ser textual'})
+    @MinLength(8, { message: 'A nova senha deve ter no mínimo 8 caracteres.' })  
+    @Matches(/^(?=.*[A-Z])(?=.*[@$!%*?&]).+$/, {     
+        message: 'A senha deve conter: uma maiúscula e um caractere especial.',
+      })
     @IsNotEmpty({message: 'A senha é obrigatória'})
     password: string
 

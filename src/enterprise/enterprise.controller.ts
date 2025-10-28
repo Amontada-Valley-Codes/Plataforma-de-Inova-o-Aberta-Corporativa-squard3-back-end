@@ -1,14 +1,17 @@
-import { BadRequestException, Body, Controller, Get, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, ClassSerializerInterceptor, Controller, Delete, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { EnterpriseService } from './enterprise.service';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GetUser } from '../decorators/user.decorator';
 import { jwtAuthGuard } from '../auth/jwt.guard';
 import { CloudinaryService } from './cloudinary.service';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { plainToInstance } from 'class-transformer';
+import { EnterpriseResponseDto } from './dto/enterprise-response.dto';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('enterprise')
+@UseInterceptors(ClassSerializerInterceptor)
 export class EnterpriseController {
     constructor(
         private readonly enterpriseService: EnterpriseService,
@@ -51,13 +54,18 @@ export class EnterpriseController {
 
         const imageUrl = await this.cloudinaryService.uploadImage(file.buffer)
 
-        const foundationDate = data.foundationDate ? new Date(data.foundationDate) : undefined
+        const foundationDate = data.foundationDate || undefined
 
-        return this.enterpriseService.cadastrarEnterprise({
+        const enterprise = await this.enterpriseService.cadastrarEnterprise({
             ...data,
             foundationDate,
             logo: [imageUrl]
         })
+
+        return plainToInstance(EnterpriseResponseDto, enterprise, {
+            excludeExtraneousValues: true,
+        })
+
     }
 
 
@@ -66,6 +74,19 @@ export class EnterpriseController {
     @ApiResponse({ status: 201, description: "Empresa encontrada com sucesso" })
     @ApiResponse({ status: 400, description: "Dados inválidos" })
     async listarEmpresa(@GetUser() user: any) {
-        return this.enterpriseService.pegarEmpresa(user.corporationId)
+        const enterprise = await this.enterpriseService.pegarEmpresa(user.corporationId)
+
+        return plainToInstance(EnterpriseResponseDto        , enterprise, {
+            excludeExtraneousValues: true
+        })
+    }
+
+    @Delete(':id')
+    async removeEnterprise(@Param('id') id: string) {
+        const enterprise = this.enterpriseService.deleteEnterprise(id)
+
+        return plainToInstance(EnterpriseResponseDto, enterprise, {
+            exposeDefaultValues: true
+        })
     }
 }
