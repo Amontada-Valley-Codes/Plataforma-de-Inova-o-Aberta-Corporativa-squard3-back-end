@@ -13,12 +13,12 @@ export class RegisterUserDto {
     @IsNotEmpty({message: 'o email e obrigatorio'})
     email: string
     
-    @ApiProperty({ example: 'senha123', description: 'senha correta do usuário'})
+    @ApiProperty({ example: 'Senha@123', description: 'senha correta do usuário'})
     @IsString({message: 'A senha precisa ser textual'})
     @MinLength(8, { message: 'A nova senha deve ter no mínimo 8 caracteres.' })  
-    @Matches(/^(?=.*[A-Z])(?=.*[@$!%*?&]).+$/, {     
-        message: 'A senha deve conter: uma maiúscula e um caractere especial.',
-      })
+    @Matches(/^(?!.*\s).+$/, { message: 'A senha não deve conter espaços' })
+    @Matches(/^(?=.*[A-Z]).+$/, { message: 'A senha deve conter uma letra maiúscula' })  
+    @Matches(/^(?=.*\W).+$/, { message: 'A senha deve conter um caractere especial.' })
     @IsNotEmpty({message: 'A senha é obrigatória'})
     password: string
 
