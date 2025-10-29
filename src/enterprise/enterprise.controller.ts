@@ -8,6 +8,8 @@ import { CloudinaryService } from './cloudinary.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { plainToInstance } from 'class-transformer';
 import { EnterpriseResponseDto } from './dto/enterprise-response.dto';
+import { AdminGuard } from 'src/auth/guards/admin.guard';
+import { AdminOrManagerGuard } from 'src/auth/guards/adminOrManager.guard';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -83,6 +85,7 @@ export class EnterpriseController {
     }
 
     @Get('all')
+    @UseGuards(AdminGuard)
     @ApiOperation({ summary: "Listar todas as empresas" })
     @ApiResponse({ status: 201, description: "Empresas encontradas com sucesso" })
     @ApiResponse({ status: 400, description: "Dados inválidos" })
@@ -91,6 +94,7 @@ export class EnterpriseController {
     }
 
     @Delete(':id')
+    @UseGuards(AdminOrManagerGuard)
     async removeEnterprise(@Param('id') id: string) {
         const enterprise = this.enterpriseService.deleteEnterprise(id)
 
