@@ -3,8 +3,8 @@ import { CommentsService } from './comments.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { ApiOperation, ApiResponse, ApiBody, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
-import { GetUser } from 'src/decorators/user.decorator';
-import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { GetUser } from '../decorators/user.decorator';
+import { jwtAuthGuard } from '../auth/jwt.guard';
 import { plainToInstance } from 'class-transformer';
 import { CommentResponseDto } from './dto/comment-reponse.dto';
 
