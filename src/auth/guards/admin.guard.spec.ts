@@ -12,10 +12,9 @@ describe('AdminGuard', () => {
     return {
       switchToHttp: () => ({
         getRequest: () => ({
-          admin: roleUser ? { role: roleUser } : undefined,
+          user: roleUser ? { role: roleUser } : undefined, // corrigido aqui
         }),
       }),
-      
       switchToRpc: jest.fn(),
       switchToWs: jest.fn(),
       getClass: jest.fn(),
