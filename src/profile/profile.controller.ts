@@ -2,8 +2,8 @@ import { Controller, Get, Body, Delete, HttpStatus, Put, UseGuards, Patch, HttpC
 import { ApiOperation, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
 import { ProfileService } from './profile.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { GetUser } from 'src/decorators/user.decorator';
-import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { GetUser } from '../decorators/user.decorator';
+import { jwtAuthGuard } from '../auth/jwt.guard';
 import { ChangePasswordDto } from './dto/change-password.dto';
 
 @ApiBearerAuth() 
