@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { FileObject } from './interfaces/fileObject.interface';
-import { UPLOAD_PATH } from 'src/config/upload-path';
+import { UPLOAD_PATH } from '../config/upload-path';
 
 
 
