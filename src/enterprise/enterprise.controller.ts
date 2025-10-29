@@ -77,9 +77,17 @@ export class EnterpriseController {
     async listarEmpresa(@GetUser() user: any) {
         const enterprise = await this.enterpriseService.pegarEmpresa(user.corporationId)
 
-        return plainToInstance(EnterpriseResponseDto        , enterprise, {
+        return plainToInstance(EnterpriseResponseDto, enterprise, {
             excludeExtraneousValues: true
         })
+    }
+
+    @Get('all')
+    @ApiOperation({ summary: "Listar todas as empresas" })
+    @ApiResponse({ status: 201, description: "Empresas encontradas com sucesso" })
+    @ApiResponse({ status: 400, description: "Dados inválidos" })
+    async listarTodasAsEmpresas() {
+        return this.enterpriseService.getAllEnterprise()
     }
 
     @Delete(':id')

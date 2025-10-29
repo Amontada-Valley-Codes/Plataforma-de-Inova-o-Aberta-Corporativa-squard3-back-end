@@ -45,6 +45,19 @@ export class EnterpriseService {
         return this.prisma.corporation.findUnique({ where: { id } })
     }
 
+    async getAllEnterprise() {
+        return this.prisma.corporation.findMany({
+            select: {
+                id: true,
+                tradingName: true,
+                generalEmail: true,
+                cnpj: true,
+            }
+        })
+    }
+
+    // isActive, createdAt, updatedAt
+
     async deleteEnterprise(id: string): Promise<Corporation> {
         const enterprise = await this.prisma.corporation.findUnique({
             where: { id }
