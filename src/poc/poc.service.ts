@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { FileService } from '../file/file.service';
 import { CreatePocDto } from './dto/create-poc.dto';
 import { ProofOfConcept, statusPOC } from '@prisma/client';
-import { FileObject } from 'src/file/interfaces/fileObject.interface';
+import { FileObject } from '../file/interfaces/fileObject.interface';
 import { UploadPocDto } from './dto/upload-poc.dto';
 import { PocCreateInput } from './interfaces/poc-create-input.interface';
 import { PocResponseDto } from './dto/PocResponseDto.dto';
