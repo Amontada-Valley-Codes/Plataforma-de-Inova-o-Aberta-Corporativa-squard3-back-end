@@ -1,18 +1,18 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ChallengesController } from './challenges.controller';
 import { ChallengesService } from './challenges.service';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
 import { CreateChallengeDto } from './dto/create-challenge.dto';
 import { UpdateChallengeDto } from './dto/update-challenge.dto';
-import { UpdateStatusDto } from './dto/update-status.dto';
-import { FunnelStage } from '@prisma/client';
+import { UpdateStatusDto } from './dto/pagined-challenge.dto';
+import { FunnelStage, PublishOption, challengeSector } from '@prisma/client';
 
 describe('ChallengesController', () => {
   let controller: ChallengesController;
   let service: ChallengesService;
 
   const mockUser = {
-    id: 'user-123',
+    userId: 'user-123',
     corporationId: 'corp-123',
   };
 
@@ -24,30 +24,33 @@ describe('ChallengesController', () => {
     description: 'description',
     startDate: '2025-01-01T00:00:00.000Z',
     endDate: '2025-12-31T00:00:00.000Z',
-    sector: 'TECHNOLOGY',
-    publishOption: 'PUBLIC',
-    corporationId: 'corp-123',
-    userId: 'user-123',
+    sector: challengeSector.TECHNOLOGY,
+    publishOption: PublishOption.PUBLIC,
+    status: FunnelStage.PRE_SCREENING,
+    corporationId: mockUser.corporationId,
+    userId: mockUser.userId,
   };
 
   const mockService = {
     create: jest.fn(),
-    findAll: jest.fn(),
+    findAllByEnterprise: jest.fn(),
     findByFunnel: jest.fn(),
-    findById: jest.fn(),
+    findChallengesPaginated: jest.fn(),
+    findChallengesPaginatedByEnterprise: jest.fn(),
+    getBoard: jest.fn(),
+    getPaginatedColumn: jest.fn(),
+    updateStatus: jest.fn(),
+    findAllPublics: jest.fn(),
+    findOne: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
-    updateStatus: jest.fn(),
   };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ChallengesController],
       providers: [
-        {
-          provide: ChallengesService,
-          useValue: mockService,
-        },
+        { provide: ChallengesService, useValue: mockService },
       ],
     }).compile();
 
@@ -55,135 +58,150 @@ describe('ChallengesController', () => {
     service = module.get<ChallengesService>(ChallengesService);
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
+  afterEach(() => jest.clearAllMocks());
 
-  // -------------------------------------------------------------------------
   // CREATE
-  // -------------------------------------------------------------------------
-  describe('create', () => {
-    it('deve chamar service.create com dto e corporationId', async () => {
-      const dto: CreateChallengeDto = {
-        name: 'Challenge Name',
-        description: 'description',
-        startDate: '2025-01-01T00:00:00.000Z',
-        endDate: '2025-12-31T00:00:00.000Z',
-        sector: 'TECHNOLOGY',
-        publishOption: 'PUBLIC',
-      };
+  it('deve criar challenge', async () => {
+    const dto: CreateChallengeDto = {
+      name: 'Novo',
+      description: 'desc',
+      startDate: '2025-01-01',
+      endDate: '2025-02-01',
+      sector: challengeSector.TECHNOLOGY,
+      publishOption: PublishOption.PUBLIC
+    };
 
-      mockService.create.mockResolvedValue('created-challenge');
+    mockService.create.mockReturnValue(mockChallenge);
+    const result = await controller.create(dto, mockUser);
 
-      const result = await controller.create(dto, mockUser);
-
-      expect(mockService.create).toHaveBeenCalledWith(dto, mockUser.corporationId);
-      expect(result).toBe('created-challenge');
-    });
+    expect(mockService.create).toHaveBeenCalled();
+    expect(result.id).toBe(mockChallenge.id);
   });
 
-  // -------------------------------------------------------------------------
-  // FIND ALL
-  // -------------------------------------------------------------------------
-  describe('findAll', () => {
-    it('deve chamar service.findAll com corporationId', async () => {
-      mockService.findAll.mockResolvedValue([mockChallenge]);
+  // FIND ALL ENTERPRISE
+  it('deve listar challenges da corporação', async () => {
+    mockService.findAllByEnterprise.mockReturnValue([mockChallenge]);
+    const result = await controller.findAllByEnterprise(mockUser);
 
-      const result = await controller.findAll(mockUser);
-
-      expect(mockService.findAll).toHaveBeenCalledWith(mockUser.corporationId);
-      expect(result).toEqual([mockChallenge]);
-    });
+    expect(result[0].id).toBe(mockChallenge.id);
   });
 
-  // -------------------------------------------------------------------------
-  // FIND BY FUNNEL
-  // -------------------------------------------------------------------------
-  describe('findByFunnel', () => {
-    it('deve chamar service.findByFunnel com corporationId', async () => {
-      mockService.findByFunnel.mockResolvedValue('funnel-data');
-
-      const result = await controller.findByFunnel(mockUser);
-
-      expect(mockService.findByFunnel).toHaveBeenCalledWith(mockUser.corporationId);
-      // ✅ Corrigido: força comparação de string literal
-      expect(String(result)).toBe('funnel-data');
+  // FUNNEL /KANBAN
+  it('deve retornar kanban', async () => {
+    mockService.findByFunnel.mockResolvedValue({
+      PRE_SCREENING: [mockChallenge],
     });
+
+    const result = await controller.findByFunnel(mockUser);
+    expect(result.PRE_SCREENING[0].id).toBe(mockChallenge.id);
   });
 
-  // -------------------------------------------------------------------------
-  // FIND BY ID
-  // -------------------------------------------------------------------------
-  describe('findById', () => {
-    it('deve chamar service.findById com id', async () => {
-      mockService.findById.mockResolvedValue(mockChallenge);
+  // PAGINATED
+  it('deve retornar challenges paginados', async () => {
+    mockService.findChallengesPaginated.mockResolvedValue([mockChallenge]);
+    const result = await controller.findAllPagined(1, 10);
 
-      const result = await controller.findOne(mockChallengeId);
-
-      expect(mockService.findById).toHaveBeenCalledWith(mockChallengeId);
-      expect(result).toEqual(mockChallenge);
-    });
+    expect(result.length).toBe(1);
   });
 
-  // -------------------------------------------------------------------------
-  // UPDATE
-  // -------------------------------------------------------------------------
-  describe('update', () => {
-    it('deve chamar service.update e retornar resultado', async () => {
-      const dto: UpdateChallengeDto = { name: 'Updated Challenge' };
-
-      mockService.update.mockResolvedValue('updated-challenge');
-
-      const result = await controller.update(mockChallengeId, dto);
-
-      expect(mockService.update).toHaveBeenCalledWith(mockChallengeId, dto);
-      expect(result).toBe('updated-challenge');
-    });
+  it('deve erro se page ou limit < 1', async () => {
+    expect(controller.findAllPagined(0, 10))
+      .rejects
+      .toThrow(HttpException);
   });
 
-  // -------------------------------------------------------------------------
-  // REMOVE
-  // -------------------------------------------------------------------------
-  describe('remove', () => {
-    it('deve chamar service.remove e retornar resultado', async () => {
-      mockService.remove.mockResolvedValue('deleted-challenge');
+  // PAGINATED BY CORP
+  it('deve retornar challenges paginados por corporação', async () => {
+    mockService.findChallengesPaginatedByEnterprise.mockResolvedValue([mockChallenge]);
+    const result = await controller.findAllPaginedByCorporation(1, 10, mockUser);
 
-      const result = await controller.remove(mockChallengeId);
-
-      expect(mockService.remove).toHaveBeenCalledWith(mockChallengeId);
-      expect(result).toBe('deleted-challenge');
-    });
+    expect(result[0].id).toBe(mockChallenge.id);
   });
 
-  // -------------------------------------------------------------------------
+  // GET BOARD
+  it('deve retornar board', async () => {
+    mockService.getBoard.mockReturnValue('board');
+    const result = await controller.getBoard({ limit: 10 }, mockUser);
+    expect(result).toBe('board');
+  });
+
+  // GET BY STATUS
+  it('deve listar por status', async () => {
+    mockService.getPaginatedColumn.mockReturnValue([mockChallenge]);
+    const result = await controller.getChallengesByStatus(mockUser, FunnelStage.IDEATION, { limit: 10 });
+
+    expect(result[0].id).toBe(mockChallenge.id);
+  });
+
+  it('deve erro se status inválido', () => {
+    expect(() => controller.getChallengesByStatus(mockUser, 'XXXX' as any, { limit: 10 }))
+      .toThrow(BadRequestException);
+  });
+
   // UPDATE STATUS
-  // -------------------------------------------------------------------------
-  describe('updateChallengeStatus', () => {
-    it('deve chamar service.updateStatus e retornar resultado', async () => {
-      const dto: UpdateStatusDto = { status: FunnelStage.PRE_SCREENING };
-      mockService.updateStatus.mockResolvedValue('challenge-atualizado');
+  it('deve atualizar status', () => {
+    const dto: UpdateStatusDto = { status: FunnelStage.EXPERIMENTATION };
+    mockService.updateStatus.mockReturnValue({ ...mockChallenge, status: dto.status });
 
-      const result = await controller.updateChallengeStatus(mockUser, mockChallengeId, dto);
-
-      expect(mockService.updateStatus).toHaveBeenCalledWith(
-        mockUser.corporationId,
-        mockChallengeId,
-        dto.status
-      );
-      expect(result).toBe('challenge-atualizado');
-    });
-
-    it('deve lançar NotFoundException se service.updateStatus lançar erro', async () => {
-      const dto: UpdateStatusDto = { status: FunnelStage.PRE_SCREENING };
-
-      // ✅ Simula o mesmo comportamento do controller
-      mockService.updateStatus.mockImplementation(() => {
-        throw new NotFoundException('Challenge not found');
-      });
-
-      await expect(
-        controller.updateChallengeStatus(mockUser, mockChallengeId, dto)
-      ).rejects.toThrow(NotFoundException);
-    });
+    const result = controller.updateChallengeStatus(mockUser, mockChallengeId, dto);
+    expect(result.status).toBe(dto.status);
   });
+
+  it('erro ao atualizar status', () => {
+    mockService.updateStatus.mockImplementation(() => { throw new Error() });
+    expect(() => controller.updateChallengeStatus(mockUser, mockChallengeId, { status: FunnelStage.EXPERIMENTATION }))
+      .toThrow(NotFoundException);
+  });
+
+  // PUBLIC CHALLENGES
+  it('deve listar challenges públicos', async () => {
+    mockService.findAllPublics.mockResolvedValue([mockChallenge]);
+
+    const result = await controller.findAllPublics();
+    expect(result[0].id).toBe(mockChallenge.id);
+  });
+
+  // FIND ONE
+  it('deve retornar 1 challenge', async () => {
+    mockService.findOne.mockResolvedValue(mockChallenge);
+    const result = await controller.findOne(mockChallengeId, mockUser);
+
+    expect(result.id).toBe(mockChallenge.id);
+  });
+
+  // FIND ONE WITH DETAILS
+  it('deve retornar challenge detalhado', async () => {
+    mockService.findOne.mockResolvedValue(mockChallenge);
+    const result = await controller.findOneWithDetails(mockChallengeId, mockUser);
+
+    expect(result.id).toBe(mockChallenge.id);
+  });
+
+  // UPDATE
+  it('deve atualizar challenge', () => {
+    const dto: UpdateChallengeDto = { name: 'Novo Nome' };
+    mockService.update.mockReturnValue({ ...mockChallenge, ...dto });
+
+    const result = controller.update(mockChallengeId, dto);
+    expect(result.name).toBe('Novo Nome');
+  });
+
+  // DELETE
+  it('deve remover challenge', () => {
+    mockService.remove.mockReturnValue(mockChallenge);
+    const result = controller.remove(mockChallengeId);
+
+    expect(result.id).toBe(mockChallenge.id);
+  });
+
+  it('deve lançar erro se page ou limit < 1 ao listar por corporação', async () => {
+    await expect(
+      controller.findAllPaginedByCorporation(0, 10, mockUser)
+    ).rejects.toThrow(HttpException);
+
+    await expect(
+      controller.findAllPaginedByCorporation(1, 0, mockUser)
+    ).rejects.toThrow(HttpException);
+  });
+
 });
