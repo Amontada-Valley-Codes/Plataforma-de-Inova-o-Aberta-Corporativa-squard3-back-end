@@ -12,7 +12,7 @@ describe('ManagerGuard', () => {
     return {
       switchToHttp: () => ({
         getRequest: () => ({
-          manager: roleUser ? { role: roleUser } : undefined,
+          user: roleUser ? { role: roleUser } : undefined, // ✅ era manager, corrigido para user
         }),
       }),
       switchToRpc: jest.fn(),
@@ -25,19 +25,19 @@ describe('ManagerGuard', () => {
     } as unknown as ExecutionContext;
   }
 
-  it('deve permitir acesso se o manager tiver role MANAGER', () => {
+  it('deve permitir acesso se o usuário tiver role MANAGER', () => {
     const contexto = criarContextoSimulado('MANAGER');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(true);
   });
 
-  it('deve negar acesso se o manager tiver outro role', () => {
+  it('deve negar acesso se o usuário tiver outro role', () => {
     const contexto = criarContextoSimulado('ADMIN');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(false);
   });
 
-  it('deve negar acesso se não houver manager na requisição', () => {
+  it('deve negar acesso se não houver usuário na requisição', () => {
     const contexto = criarContextoSimulado(undefined);
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(false);
