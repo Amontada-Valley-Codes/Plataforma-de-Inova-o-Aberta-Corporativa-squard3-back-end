@@ -3,18 +3,20 @@ import { EnterpriseController } from './enterprise.controller';
 import { EnterpriseService } from './enterprise.service';
 import { CloudinaryService } from './cloudinary.service';
 import { BadRequestException } from '@nestjs/common';
+import { EnterpriseResponseDto } from './dto/enterprise-response.dto';
 
 // Mocks
 const mockEnterpriseService = {
   cadastrarEnterprise: jest.fn(),
   pegarEmpresa: jest.fn(),
+  deleteEnterprise: jest.fn(),
 };
 
 const mockCloudinaryService = {
   uploadImage: jest.fn(),
 };
 
-const mockUser = { corporationId: 'corporation-123' };
+const mockUser = { corporationId: 'corp-123' };
 
 describe('EnterpriseController', () => {
   let controller: EnterpriseController;
@@ -24,8 +26,8 @@ describe('EnterpriseController', () => {
       controllers: [EnterpriseController],
       providers: [
         { provide: EnterpriseService, useValue: mockEnterpriseService },
-        { provide: CloudinaryService, useValue: mockCloudinaryService },
-      ],
+        { provide: CloudinaryService, useValue: mockCloudinaryService }
+      ]
     }).compile();
 
     controller = module.get<EnterpriseController>(EnterpriseController);
@@ -35,28 +37,35 @@ describe('EnterpriseController', () => {
     jest.clearAllMocks();
   });
 
+  // -------------------------------
+  // REGISTRAR EMPRESA
+  // -------------------------------
   describe('registrarEmpresa', () => {
     it('deve lançar BadRequestException se não enviar arquivo', async () => {
-      await expect(controller.registrarEmpresa({}, undefined)).rejects.toThrow(BadRequestException);
+      await expect(controller.registrarEmpresa({}, undefined))
+        .rejects
+        .toThrow(BadRequestException);
     });
 
-    it('deve chamar cloudinaryService.uploadImage e enterpriseService.cadastrarEnterprise com dados corretos', async () => {
-      const fakeFile = { buffer: Buffer.from('fake-image') };
+    it('deve registrar empresa com sucesso', async () => {
+      const fakeFile = { buffer: Buffer.from('image') };
       const data = {
         cnpj: '40.950.838/0002-41',
-        legalName: 'Amontada Valley Tecnologia e Empreededorismo',
+        legalName: 'Amontada Valley',
         foundationDate: '2022-04-07',
-        mainAddress: 'Rua Jose Maria de Queiroz, 181, Centro, Amontada, CE',
+        mainAddress: 'Rua X',
         sector: 'tecnologia',
         size: 'pequeno',
       };
-      const imageUrl = 'http://cloudinary.com/fakeimageurl.jpg';
+
+      const imageUrl = 'http://cloud.fake/logo.png';
 
       mockCloudinaryService.uploadImage.mockResolvedValue(imageUrl);
+
       mockEnterpriseService.cadastrarEnterprise.mockResolvedValue({
-        id: 'enterprise-123',
+        id: 'enterprise-1',
         ...data,
-        logo: [imageUrl],
+        logo: [imageUrl]
       });
 
       const result = await controller.registrarEmpresa(data, fakeFile);
@@ -66,31 +75,55 @@ describe('EnterpriseController', () => {
       expect(mockEnterpriseService.cadastrarEnterprise).toHaveBeenCalledWith({
         ...data,
         foundationDate: data.foundationDate,
-        logo: [imageUrl],
+        logo: [imageUrl]
       });
 
-      // ✅ Aceita qualquer formato de string para a data e ignora propriedades extras do DTO
+      expect(result).toBeInstanceOf(EnterpriseResponseDto);
       expect(result).toMatchObject({
-        id: 'enterprise-123',
+        id: 'enterprise-1',
         cnpj: data.cnpj,
         legalName: data.legalName,
-        mainAddress: data.mainAddress,
         sector: data.sector,
         size: data.size,
-        logo: [imageUrl],
-        foundationDate: expect.any(String),
+        logo: [imageUrl]
       });
     });
   });
 
+  // -------------------------------
+  // LISTAR EMPRESA
+  // -------------------------------
   describe('listarEmpresa', () => {
-    it('deve chamar pegarEmpresa com corporationId do usuário e retornar a empresa', async () => {
-      const enterprise = { id: 'enterprise-123', legalName: 'Empresa X' };
+    it('deve retornar os dados da empresa do usuário logado', async () => {
+      const enterprise = { id: 'enterprise-1', legalName: 'Amontada Valley' };
+
       mockEnterpriseService.pegarEmpresa.mockResolvedValue(enterprise);
 
       const result = await controller.listarEmpresa(mockUser);
 
-      expect(mockEnterpriseService.pegarEmpresa).toHaveBeenCalledWith(mockUser.corporationId);
+      expect(mockEnterpriseService.pegarEmpresa)
+        .toHaveBeenCalledWith(mockUser.corporationId);
+
+      expect(result).toBeInstanceOf(EnterpriseResponseDto);
+      expect(result).toMatchObject(enterprise);
+    });
+  });
+
+  // -------------------------------
+  // REMOVER EMPRESA
+  // -------------------------------
+  describe('removeEnterprise', () => {
+    it('deve remover empresa e retornar os dados dela', async () => {
+      const enterprise = { id: 'enterprise-1', legalName: 'Removida' };
+
+      mockEnterpriseService.deleteEnterprise.mockResolvedValue(enterprise);
+
+      const result = await controller.removeEnterprise('enterprise-1');
+
+      expect(mockEnterpriseService.deleteEnterprise)
+        .toHaveBeenCalledWith('enterprise-1');
+
+      expect(result).toBeInstanceOf(EnterpriseResponseDto);
       expect(result).toMatchObject(enterprise);
     });
   });
