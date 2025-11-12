@@ -14,7 +14,7 @@ interface InvitePayload {
 export class InviteService {
     constructor(private readonly mailerService: MailerService,private empresa:EnterpriseService) { }
 
-    async generateInvite(email: string, role: UserRole, corporationId: string) {
+    async generateInviteByEmail(email: string, role: UserRole, corporationId: string) {
         const jwtSecret = process.env.SECRET_KEY
         const FRONT_END_URL=process.env.FRONT_END_URL
 
@@ -27,7 +27,12 @@ export class InviteService {
             { expiresIn: '15m' },
         );
 
-        const inviteLink = `${FRONT_END_URL || "http://localhost:3000"}/register?token=${token}`;
+        let inviteLink:string;
+        if(corporationId){
+            inviteLink = `${FRONT_END_URL || "http://localhost:3000"}/register?token=${token}`;
+        }else{
+            inviteLink = `${FRONT_END_URL || "http://localhost:3000"}/register-corporation?token=${token}`;
+        }
         const Corporation = corporationId ? await this.empresa.pegarEmpresa(corporationId) : null
 
         try {
@@ -60,6 +65,43 @@ export class InviteService {
         }
 
         return { inviteLink };
+    }
+
+    async generateMessageInvite(role: UserRole, corporationId: string){
+        const jwtSecret = process.env.SECRET_KEY
+        const FRONT_END_URL=process.env.FRONT_END_URL
+
+        if (!jwtSecret) {
+            throw new Error("SECRET_KEY não está definida")
+        }
+        const token = sign(
+            { role, corporationId },
+            jwtSecret,
+            { expiresIn: '15m' },
+        );
+
+        let inviteLink:string;
+        if(corporationId){
+            inviteLink = `${FRONT_END_URL || "http://localhost:3000"}/register?token=${token}`;
+        }else{
+            inviteLink = `${FRONT_END_URL || "http://localhost:3000"}/register-corporation?token=${token}`;
+        }
+
+        const Corporation = corporationId ? await this.empresa.pegarEmpresa(corporationId) : null
+        return `
+*CONVITE ESPECIAL para Você!* 🥳
+
+Olá,
+
+Você foi convidado(a) para se juntar à plataforma *TOPIC* ${Corporation ? `pela a ${Corporation?.legalName}` : ""}.
+
+Clique no link abaixo para criar sua conta e começar a explorar:
+
+🔗 [Link de Acesso]
+${inviteLink}
+
+🚨 *Atenção:* Este link é pessoal e expira em 15 minutos!
+`
     }
     
     async validateInviteToken(token: string): Promise<InvitePayload> {

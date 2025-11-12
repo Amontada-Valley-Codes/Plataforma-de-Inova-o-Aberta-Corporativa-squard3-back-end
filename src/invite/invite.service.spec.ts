@@ -39,7 +39,7 @@ describe('InviteService', () => {
         enterpriseService.pegarEmpresa.mockResolvedValue({ id: 'corp123', legalName: 'CorpX' } as any);
         mailerService.sendMail.mockResolvedValue(true as any);
 
-        const result = await service.generateInvite('user@test.com', UserRole.ADMIN, 'corp123');
+        const result = await service.generateInviteByEmail('user@test.com', UserRole.ADMIN, 'corp123');
 
         expect(enterpriseService.pegarEmpresa).toHaveBeenCalledWith('corp123');
         expect(mailerService.sendMail).toHaveBeenCalledWith(
@@ -56,7 +56,7 @@ describe('InviteService', () => {
     it('deve lidar com empresa não existente sem lançar erro', async () => {
         enterpriseService.pegarEmpresa.mockResolvedValue(null as any);
 
-        const result = await service.generateInvite('user@test.com', UserRole.ADMIN, 'corp123');
+        const result = await service.generateInviteByEmail('user@test.com', UserRole.ADMIN, 'corp123');
 
         // Ainda retorna o inviteLink mesmo sem empresa
         expect(result).toEqual({
@@ -68,7 +68,7 @@ describe('InviteService', () => {
         enterpriseService.pegarEmpresa.mockResolvedValue({ id: 'corp123', legalName: 'CorpX' } as any);
         mailerService.sendMail.mockRejectedValue(new Error('Falha no envio'));
 
-        await expect(service.generateInvite('user@test.com', UserRole.ADMIN, 'corp123')).rejects.toThrow(
+        await expect(service.generateInviteByEmail('user@test.com', UserRole.ADMIN, 'corp123')).rejects.toThrow(
             BadRequestException,
         );
     });
@@ -78,7 +78,7 @@ describe('InviteService', () => {
         delete process.env.SECRET_KEY;
 
         await expect(
-            service.generateInvite('user@test.com', UserRole.ADMIN, 'corp123')
+            service.generateInviteByEmail('user@test.com', UserRole.ADMIN, 'corp123')
         ).rejects.toThrow('SECRET_KEY não está definida');
 
         // Restaura a variável para os outros testes
