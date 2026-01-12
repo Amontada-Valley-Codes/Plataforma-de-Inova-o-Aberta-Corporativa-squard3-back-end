@@ -1,5 +1,5 @@
-import { ExecutionContext } from '@nestjs/common';
 import { CommonGuard } from './common.guard';
+import { ExecutionContext } from '@nestjs/common';
 
 describe('CommonGuard', () => {
   let guard: CommonGuard;
@@ -8,20 +8,14 @@ describe('CommonGuard', () => {
     guard = new CommonGuard();
   });
 
-  function criarContextoSimulado(roleUser?: string): ExecutionContext {
+  // Função para criar um ExecutionContext simulado
+  function criarContextoSimulado(role: string | null): ExecutionContext {
     return {
       switchToHttp: () => ({
         getRequest: () => ({
-          common: roleUser ? { role: roleUser } : undefined,
+          user: role ? { role } : undefined, // se role for null, simula usuário ausente
         }),
       }),
-      switchToRpc: jest.fn(),
-      switchToWs: jest.fn(),
-      getClass: jest.fn(),
-      getHandler: jest.fn(),
-      getArgs: jest.fn(),
-      getArgByIndex: jest.fn(),
-      getType: jest.fn(),
     } as unknown as ExecutionContext;
   }
 
@@ -31,14 +25,14 @@ describe('CommonGuard', () => {
     expect(resultado).toBe(true);
   });
 
-  it('deve negar acesso se o usuário tiver outro role', () => {
+  it('deve negar acesso se o usuário não tiver o role COMMON', () => {
     const contexto = criarContextoSimulado('ADMIN');
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(false);
   });
 
-  it('deve negar acesso se o usuário não estiver presente na requisição', () => {
-    const contexto = criarContextoSimulado(undefined);
+  it('deve negar acesso se o usuário não estiver presente', () => {
+    const contexto = criarContextoSimulado(null);
     const resultado = guard.canActivate(contexto);
     expect(resultado).toBe(false);
   });

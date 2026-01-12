@@ -1,23 +1,29 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { InviteController } from './invite.controller';
 import { InviteService } from './invite.service';
-import { jwtAuthGuard } from '../auth/jwt.guard';
-import { ExecutionContext } from '@nestjs/common';
 import { CreateUserInviteDto } from './dto/invite.dto';
+import { InviteValidationResponse } from './dto/inviteReponse.dto';
+import { jwtAuthGuard } from '../auth/jwt.guard';
+import { InviteRoleGuard } from '../auth/guards/invite.guard';
+import { Public } from '../decorators/public.decorator';
 
+// Mock do InviteService
 const mockInviteService = {
   generateInvite: jest.fn(),
+  validateInviteToken: jest.fn(),
 };
 
-const mockUser = { corporationId: 1 };
-
-const mockJwtAuthGuard = {
-  canActivate: jest.fn((context: ExecutionContext) => true),
-};
+// Mock das Guards
+jest.mock('../auth/jwt.guard', () => ({
+  jwtAuthGuard: jest.fn().mockImplementation(() => true),
+}));
+jest.mock('../auth/guards/invite.guard', () => ({
+  InviteRoleGuard: jest.fn().mockImplementation(() => true),
+}));
 
 describe('InviteController', () => {
   let controller: InviteController;
-  let service: InviteService;
+  let service: typeof mockInviteService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -25,40 +31,61 @@ describe('InviteController', () => {
       providers: [
         { provide: InviteService, useValue: mockInviteService },
       ],
-    })
-      .overrideGuard(jwtAuthGuard)
-      .useValue(mockJwtAuthGuard)
-      .compile();
+    }).compile();
 
     controller = module.get<InviteController>(InviteController);
-    service = module.get<InviteService>(InviteService);
+    service = module.get<InviteService>(InviteService) as unknown as typeof mockInviteService;
   });
 
-  it('deve ser definido', () => {
-    expect(controller).toBeDefined();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('deve enviar um convite com sucesso', async () => {
-    const body = { 
-      email: 'teste@exemplo.com', 
-      role: 'USER' as any 
-    } as CreateUserInviteDto;
+  describe('sendInvite', () => {
+    it('should call generateInvite with correct parameters', async () => {
+      const mockUser = { corporationId: 'corp123' };
+      const mockBody: CreateUserInviteDto = {
+        email: 'test@example.com',
+        role: 'COMMON', // Deve estar de acordo com UserRole
+      };
+      service.generateInvite.mockResolvedValue({ inviteLink: 'link123' });
 
-    mockInviteService.generateInvite.mockResolvedValue({ success: true });
+      const result = await controller.sendInvite(mockBody, mockUser);
 
-    const result = await controller.sendInvite(body, mockUser);
-
-    expect(result).toEqual({ success: true });
-    expect(service.generateInvite).toHaveBeenCalledWith(
-      body.email,
-      body.role,
-      mockUser.corporationId,
-    );
+      expect(service.generateInvite).toHaveBeenCalledWith(
+        mockBody.email,
+        mockBody.role,
+        mockUser.corporationId,
+      );
+      expect(result).toEqual({ inviteLink: 'link123' });
+    });
   });
 
-  it('deve chamar o guard jwtAuthGuard', () => {
-    const contextMock = {} as ExecutionContext;
-    const canActivate = mockJwtAuthGuard.canActivate(contextMock);
-    expect(canActivate).toBe(true);
+  describe('validateToken', () => {
+    it('should throw BadRequestException if token not provided', async () => {
+      // Use string vazia em vez de null
+      await expect(controller.validateToken('')).rejects.toThrow(
+        'Token de convite não fornecido.',
+      );
+    });
+
+    it('should return payload if token is valid', async () => {
+      const mockPayload = {
+        email: 'test@example.com',
+        role: 'COMMON',
+        corporationId: 'corp123',
+      };
+      service.validateInviteToken.mockResolvedValue(mockPayload);
+
+      const result: InviteValidationResponse = await controller.validateToken('token123');
+
+      expect(service.validateInviteToken).toHaveBeenCalledWith('token123');
+      expect(result).toEqual({
+        isValid: true,
+        email: mockPayload.email,
+        role: mockPayload.role,
+        corporationId: mockPayload.corporationId,
+      });
+    });
   });
 });

@@ -6,7 +6,7 @@ import { GetUser } from '../decorators/user.decorator';
 import { jwtAuthGuard } from '../auth/jwt.guard';
 import { InviteRoleGuard } from '../auth/guards/invite.guard';
 import { InviteValidationResponse } from './dto/inviteReponse.dto';
-import { Public } from 'src/decorators/public.decorator';
+import { Public } from '../decorators/public.decorator';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)

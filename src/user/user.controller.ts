@@ -1,12 +1,12 @@
 import { Controller, Delete, Get, Param, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
-import { GetUser } from 'src/decorators/user.decorator';
+import { GetUser } from '../decorators/user.decorator';
 import { UserRole } from '@prisma/client';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { jwtAuthGuard } from 'src/auth/jwt.guard';
-import { AdminGuard } from 'src/auth/guards/admin.guard';
-import { ManagerGuard } from 'src/auth/guards/manager.guard';
-import { AdminOrManagerGuard } from 'src/auth/guards/adminOrManager.guard';
+import { jwtAuthGuard } from '../auth/jwt.guard';
+import { AdminGuard } from '../auth/guards/admin.guard';
+import { ManagerGuard } from '../auth/guards/manager.guard';
+import { AdminOrManagerGuard } from '../auth/guards/adminOrManager.guard';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)

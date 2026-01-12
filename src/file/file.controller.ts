@@ -3,7 +3,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, } from '@nestjs/swagger';
 import type { Response } from 'express';
 import * as fs from 'fs';
 import * as path from 'path';
-import { UPLOAD_PATH } from 'src/config/upload-path';
+import { UPLOAD_PATH } from '../config/upload-path';
 
 @ApiTags('Arquivos')
 @Controller('file')

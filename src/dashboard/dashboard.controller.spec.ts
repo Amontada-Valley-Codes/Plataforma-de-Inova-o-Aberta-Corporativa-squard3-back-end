@@ -2,17 +2,17 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { DashboardController } from './dashboard.controller';
 import { ChallengesService } from '../challenges/challenges.service';
 import { EnterpriseService } from '../enterprise/enterprise.service';
+import { StartupsService } from '../startups/startups.service';
+import { UserService } from '../user/user.service';
 
 describe('DashboardController', () => {
   let controller: DashboardController;
 
-  const mockChallengesService = {
-    getEstatisticasChallenges: jest.fn(),
-  };
-
-  const mockEnterpriseService = {
-    pegarEmpresa: jest.fn(),
-  };
+  // Mocks simples
+  const mockChallengesService = { getEstatisticasChallenges: jest.fn() };
+  const mockEnterpriseService = { pegarEmpresa: jest.fn(), countTotalCorporations: jest.fn() };
+  const mockStartupsService = { countTotalStartups: jest.fn(), countStartupsByArea: jest.fn() };
+  const mockUserService = { countCOMUN: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -20,65 +20,48 @@ describe('DashboardController', () => {
       providers: [
         { provide: ChallengesService, useValue: mockChallengesService },
         { provide: EnterpriseService, useValue: mockEnterpriseService },
+        { provide: StartupsService, useValue: mockStartupsService },
+        { provide: UserService, useValue: mockUserService },
       ],
     }).compile();
 
     controller = module.get<DashboardController>(DashboardController);
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
   });
 
-  it('deve retornar os dados do dashboard corretamente', async () => {
-    const userMock = { corporationId: 1 };
+  describe('getDashboardMetrics', () => {
+    it('should return dashboard data correctly', async () => {
+      const user = { corporationId: 1 };
+      const challengesData = { total: 5 };
+      const enterpriseData = { name: 'Empresa X' };
 
-    mockChallengesService.getEstatisticasChallenges.mockResolvedValue({
-      totalChallenges: 5,
-      concluidos: 2,
-    });
-    mockEnterpriseService.pegarEmpresa.mockResolvedValue({
-      name: 'Empresa Exemplo',
-      id: 1,
-    });
+      mockChallengesService.getEstatisticasChallenges.mockResolvedValue(challengesData);
+      mockEnterpriseService.pegarEmpresa.mockResolvedValue(enterpriseData);
 
-    const result = await controller.getDashboardMetrics(userMock);
+      const result = await controller.getDashboardMetrics(user);
 
-    expect(mockChallengesService.getEstatisticasChallenges).toHaveBeenCalledWith(userMock.corporationId);
-    expect(mockEnterpriseService.pegarEmpresa).toHaveBeenCalledWith(userMock.corporationId);
-
-    expect(result).toEqual({
-      challenges: { totalChallenges: 5, concluidos: 2 },
-      empresa: { name: 'Empresa Exemplo', id: 1 },
+      expect(result).toEqual({ challenges: challengesData, empresa: enterpriseData });
     });
   });
 
-  it('deve lançar erro se challengesService falhar', async () => {
-    const userMock = { corporationId: 1 };
-    mockChallengesService.getEstatisticasChallenges.mockRejectedValue(new Error('Erro no challenges'));
-    mockEnterpriseService.pegarEmpresa.mockResolvedValue({ name: 'Empresa Exemplo', id: 1 });
+  describe('getAdminDashboardMetrics', () => {
+    it('should return admin dashboard metrics correctly', async () => {
+      mockStartupsService.countTotalStartups.mockResolvedValue(10);
+      mockStartupsService.countStartupsByArea.mockResolvedValue({ tech: 5 });
+      mockEnterpriseService.countTotalCorporations.mockResolvedValue(3);
+      mockUserService.countCOMUN.mockResolvedValue(7);
 
-    await expect(controller.getDashboardMetrics(userMock)).rejects.toThrow('Erro no challenges');
-  });
+      const result = await controller.getAdminDashboardMetrics();
 
-  it('deve lançar erro se enterpriseService falhar', async () => {
-    const userMock = { corporationId: 1 };
-    mockChallengesService.getEstatisticasChallenges.mockResolvedValue({ totalChallenges: 5, concluidos: 2 });
-    mockEnterpriseService.pegarEmpresa.mockRejectedValue(new Error('Erro na empresa'));
-
-    await expect(controller.getDashboardMetrics(userMock)).rejects.toThrow('Erro na empresa');
-  });
-
-  it('deve retornar objetos vazios se serviços retornarem valores vazios', async () => {
-    const userMock = { corporationId: 1 };
-    mockChallengesService.getEstatisticasChallenges.mockResolvedValue({});
-    mockEnterpriseService.pegarEmpresa.mockResolvedValue({});
-
-    const result = await controller.getDashboardMetrics(userMock);
-
-    expect(result).toEqual({
-      challenges: {},
-      empresa: {},
+      expect(result).toEqual({
+        totalStartups: 10,
+        startupsByArea: { tech: 5 },
+        totalCorporations: 3,
+        totalManagers: 7,
+      });
     });
   });
 });

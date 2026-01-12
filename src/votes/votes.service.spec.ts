@@ -1,122 +1,115 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { VotesService } from './votes.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { ConflictException, NotFoundException } from '@nestjs/common';
-import { Vote } from '@prisma/client';
+import { NotFoundException, ConflictException } from '@nestjs/common';
+import { CreateVoteDto } from './dto/create-vote.dto';
 
 describe('VotesService', () => {
   let service: VotesService;
-  let prisma: jest.Mocked<PrismaService>;
-
-  const mockPrisma = {
-    challenge: {
-      findUnique: jest.fn(),
-    },
-    vote: {
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      delete: jest.fn(),
-      count: jest.fn(),
-    },
-  };
+  let mockPrisma: any;
 
   beforeEach(async () => {
+    mockPrisma = {
+      comment: {
+        findUnique: jest.fn(),
+      },
+      vote: {
+        findUnique: jest.fn(),
+        create: jest.fn(),
+        delete: jest.fn(),
+        count: jest.fn(),
+      },
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         VotesService,
-        {
-          provide: PrismaService,
-          useValue: mockPrisma,
-        },
+        { provide: PrismaService, useValue: mockPrisma },
       ],
     }).compile();
 
     service = module.get<VotesService>(VotesService);
-    prisma = module.get(PrismaService);
-    jest.clearAllMocks();
   });
 
   describe('create', () => {
     it('deve criar um voto com sucesso', async () => {
+      const dto: CreateVoteDto = { commentId: 'comment-1' };
       const userId = 'user-1';
-      const challengeId = 'challenge-1';
 
-      mockPrisma.challenge.findUnique.mockResolvedValueOnce({ id: challengeId } as any);
-      mockPrisma.vote.findUnique.mockResolvedValueOnce(null);
-      mockPrisma.vote.create.mockResolvedValueOnce({ id: 'vote-1', userId, challengeId } as Vote);
+      mockPrisma.comment.findUnique.mockResolvedValue({ id: dto.commentId });
+      mockPrisma.vote.findUnique.mockResolvedValue(null);
+      mockPrisma.vote.create.mockResolvedValue({ id: 'vote-1', ...dto, userId });
 
-      const result = await service.create({ challengeId }, userId);
+      const result = await service.create(dto, userId);
 
-      expect(mockPrisma.challenge.findUnique).toHaveBeenCalledWith({ where: { id: challengeId } });
-      expect(mockPrisma.vote.findUnique).toHaveBeenCalledWith({
-        where: { userId_challengeId: { userId, challengeId } },
-      });
-      expect(mockPrisma.vote.create).toHaveBeenCalledWith({
-        data: { userId, challengeId },
-      });
-      expect(result).toEqual({ id: 'vote-1', userId, challengeId });
+      expect(mockPrisma.comment.findUnique).toHaveBeenCalledWith({ where: { id: dto.commentId } });
+      expect(mockPrisma.vote.findUnique).toHaveBeenCalledWith({ where: { userId_commentId: { userId, commentId: dto.commentId } } });
+      expect(mockPrisma.vote.create).toHaveBeenCalledWith({ data: { userId, commentId: dto.commentId } });
+      expect(result).toEqual({ id: 'vote-1', commentId: 'comment-1', userId });
     });
 
-    it('deve lançar NotFoundException se o desafio não existir', async () => {
-      mockPrisma.challenge.findUnique.mockResolvedValueOnce(null);
+    it('deve lançar NotFoundException se o comentário não existir', async () => {
+      const dto: CreateVoteDto = { commentId: 'not-found' };
+      const userId = 'user-1';
 
-      await expect(
-        service.create({ challengeId: 'not-found' }, 'user-1'),
-      ).rejects.toThrow(NotFoundException);
+      mockPrisma.comment.findUnique.mockResolvedValue(null);
 
-      expect(mockPrisma.challenge.findUnique).toHaveBeenCalled();
+      await expect(service.create(dto, userId)).rejects.toThrow(NotFoundException);
     });
 
     it('deve lançar ConflictException se o voto já existir', async () => {
-      const challengeId = 'challenge-1';
+      const dto: CreateVoteDto = { commentId: 'comment-1' };
       const userId = 'user-1';
 
-      mockPrisma.challenge.findUnique.mockResolvedValueOnce({ id: challengeId } as any);
-      mockPrisma.vote.findUnique.mockResolvedValueOnce({ id: 'vote-1' } as Vote);
+      mockPrisma.comment.findUnique.mockResolvedValue({ id: dto.commentId });
+      mockPrisma.vote.findUnique.mockResolvedValue({ id: 'vote-1' });
 
-      await expect(
-        service.create({ challengeId }, userId),
-      ).rejects.toThrow(ConflictException);
-
-      expect(mockPrisma.vote.findUnique).toHaveBeenCalled();
+      await expect(service.create(dto, userId)).rejects.toThrow(ConflictException);
     });
   });
 
   describe('remove', () => {
     it('deve remover um voto com sucesso', async () => {
-      const vote = { id: 'vote-1', userId: 'user-1', challengeId: 'challenge-1' } as Vote;
+      const commentId = 'comment-1';
+      const userId = 'user-1';
 
-      mockPrisma.vote.findUnique.mockResolvedValueOnce(vote);
-      mockPrisma.vote.delete.mockResolvedValueOnce(vote);
+      mockPrisma.vote.findUnique.mockResolvedValue({ id: 'vote-1', commentId, userId });
+      mockPrisma.vote.delete.mockResolvedValue({ id: 'vote-1', commentId, userId });
 
-      const result = await service.remove('challenge-1', 'user-1');
+      const result = await service.remove(commentId, userId);
 
-      expect(mockPrisma.vote.findUnique).toHaveBeenCalledWith({
-        where: { userId_challengeId: { userId: 'user-1', challengeId: 'challenge-1' } },
-      });
+      expect(mockPrisma.vote.findUnique).toHaveBeenCalledWith({ where: { userId_commentId: { userId, commentId } } });
       expect(mockPrisma.vote.delete).toHaveBeenCalledWith({ where: { id: 'vote-1' } });
-      expect(result).toEqual(vote);
+      expect(result).toEqual({ id: 'vote-1', commentId, userId });
     });
 
     it('deve lançar NotFoundException se o voto não existir', async () => {
-      mockPrisma.vote.findUnique.mockResolvedValueOnce(null);
-
-      await expect(
-        service.remove('challenge-1', 'user-1'),
-      ).rejects.toThrow(NotFoundException);
+      mockPrisma.vote.findUnique.mockResolvedValue(null);
+      await expect(service.remove('comment-1', 'user-1')).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('countVotesByChallenge', () => {
-    it('deve retornar a contagem de votos de um desafio', async () => {
-      mockPrisma.vote.count.mockResolvedValueOnce(5);
+    it('deve retornar a contagem de votos', async () => {
+      mockPrisma.vote.count.mockResolvedValue(5);
+      const result = await service.countVotesByChallenge('comment-1');
 
-      const result = await service.countVotesByChallenge('challenge-1');
-
-      expect(mockPrisma.vote.count).toHaveBeenCalledWith({
-        where: { challengeId: 'challenge-1' },
-      });
+      expect(mockPrisma.vote.count).toHaveBeenCalledWith({ where: { commentId: 'comment-1' } });
       expect(result).toBe(5);
+    });
+  });
+
+  describe('hasUserVoted', () => {
+    it('deve retornar true se o usuário votou', async () => {
+      mockPrisma.vote.findUnique.mockResolvedValue({ id: 'vote-1' });
+      const result = await service.hasUserVoted('user-1', 'comment-1');
+      expect(result).toBe(true);
+    });
+
+    it('deve retornar false se o usuário não votou', async () => {
+      mockPrisma.vote.findUnique.mockResolvedValue(null);
+      const result = await service.hasUserVoted('user-1', 'comment-1');
+      expect(result).toBe(false);
     });
   });
 });

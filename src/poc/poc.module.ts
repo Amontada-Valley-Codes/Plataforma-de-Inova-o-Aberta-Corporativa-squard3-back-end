@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PocService } from './poc.service';
 import { PocController } from './poc.controller';
-import { PrismaModule } from 'src/prisma/prisma.module';
-import { FileModule } from 'src/file/file.module';
+import { PrismaModule } from '../prisma/prisma.module';
+import { FileModule } from '../file/file.module';
 
 @Module({
   imports:[PrismaModule,FileModule],

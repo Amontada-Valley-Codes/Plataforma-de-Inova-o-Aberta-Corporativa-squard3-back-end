@@ -7,7 +7,7 @@ import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiQuery
 import { jwtAuthGuard } from '../auth/jwt.guard';
 import { PaginatedQueryDto, UpdateStatusDto } from './dto/pagined-challenge.dto';
 import { FunnelStage } from '@prisma/client';
-import { Public } from 'src/decorators/public.decorator';
+import { Public } from '../decorators/public.decorator';
 import { plainToInstance } from 'class-transformer';
 import { ChallengeBasicResponseDto, ChallengeDetailedResponseDto, ChallengefindAllByEnterpriseResponseDto, ChallengeListDto, ChallengeResponseDto, FunnelBoardResponseDto, FunnelResponseDto, PublicChallengeResponseDto } from './dto/challenge-response.dto';
 import { checkPrime } from 'crypto';

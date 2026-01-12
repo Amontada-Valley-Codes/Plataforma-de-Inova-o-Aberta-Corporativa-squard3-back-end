@@ -3,7 +3,7 @@ import { VotesService } from './votes.service';
 import { CreateVoteDto } from './dto/create-vote.dto';
 import { GetUser } from '../decorators/user.decorator';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
-import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { jwtAuthGuard } from '../auth/jwt.guard';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
