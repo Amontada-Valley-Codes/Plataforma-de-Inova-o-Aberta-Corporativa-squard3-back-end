@@ -26,7 +26,7 @@ export class StartupsService {
   }
 
   async importarStartupJson() {
-    const jsonPath = path.join(__dirname, '..', '..', 'startups.json');
+    const jsonPath = path.join(process.cwd(), 'startups.json');
     try {
       const data: Startup[] = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
       const senhaPadrao = process.env.STARTUP_INITIAL_PASSWORD || 'Startup1342@';
