@@ -1,11 +1,11 @@
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
 
 @Injectable()
-export class ManagerGuard implements CanActivate {
+export class OrganizerGuard implements CanActivate {
 
     canActivate(context: ExecutionContext):boolean {
         const request = context.switchToHttp().getRequest();
         const user = request.user;
-        return user?.role === 'MANAGER'
+        return user?.role === 'ORGANIZER'
     }
 }

@@ -28,7 +28,7 @@ export class RegisterUserDto {
     @IsNotEmpty({message: "O ID da corporação é obrigatório"})
     corporationId: string
 
-    @ApiProperty({example: UserRole.COMMON, description: "Cargo do usuário"})
+    @ApiProperty({example: UserRole.COLLABORATOR, description: "Cargo do usuário"})
     @IsEnum(UserRole)
     @IsNotEmpty({message: "O cargo do usuário é obrigatório"})
     role: UserRole

@@ -9,8 +9,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { plainToInstance } from 'class-transformer';
 import { EnterpriseResponseDto } from './dto/enterprise-response.dto';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
-import { AdminOrManagerGuard } from 'src/auth/guards/adminOrManager.guard';
-
+import { AdminOrOrganizerGuard } from 'src/auth/guards/adminOrOrganizer.guard';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('enterprise')
@@ -94,7 +93,7 @@ export class EnterpriseController {
     }
 
     @Delete(':id')
-    @UseGuards(AdminOrManagerGuard)
+    @UseGuards(AdminOrOrganizerGuard)
     async removeEnterprise(@Param('id') id: string) {
         const enterprise = this.enterpriseService.deleteEnterprise(id)
 

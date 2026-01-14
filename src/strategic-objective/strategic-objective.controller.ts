@@ -5,7 +5,7 @@ import { CreateStrategicObjectiveDto } from './dto/create-strategic-objective.dt
 import { UpdateStrategicObjectiveDto } from './dto/update-strategic-objective.dto';
 import { GetUser } from 'src/decorators/user.decorator';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
-import { ManagerGuard } from 'src/auth/guards/manager.guard';
+import { OrganizerGuard } from 'src/auth/guards/organizer.guard';
 import { StrategicObjectiveResponseDto } from './dto/strategic-objective-response.dto';
 
 @ApiTags('Strategic Objectives')
@@ -16,7 +16,7 @@ export class StrategicObjectiveController {
   constructor(private readonly service: StrategicObjectiveService) { }
 
   @Post()
-  @UseGuards(ManagerGuard)
+  @UseGuards(OrganizerGuard)
   @ApiOperation({
     summary: 'Criar objetivo estratégico',
     description: 'Cria um novo objetivo estratégico para a corporação do usuário.',

@@ -36,7 +36,7 @@ export class UserService {
 
     async countCOMUN() {
         return this.prisma.user.count({
-            where: { role: UserRole.COMMON },
+            where: { role: UserRole.COLLABORATOR },
         });
     }
 

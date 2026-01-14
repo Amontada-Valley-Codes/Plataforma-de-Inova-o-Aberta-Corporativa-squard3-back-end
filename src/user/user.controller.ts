@@ -5,8 +5,8 @@ import { UserRole } from '@prisma/client';
 import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
-import { ManagerGuard } from 'src/auth/guards/manager.guard';
-import { AdminOrManagerGuard } from 'src/auth/guards/adminOrManager.guard';
+import { OrganizerGuard } from 'src/auth/guards/organizer.guard';
+import { AdminOrOrganizerGuard } from 'src/auth/guards/adminOrOrganizer.guard';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -15,7 +15,7 @@ export class UserController {
     constructor(private readonly userSevice: UserService) {}
 
     @Get()
-    @UseGuards(AdminOrManagerGuard)
+    @UseGuards(AdminOrOrganizerGuard)
     @ApiOperation({
         summary: "Listar todos os usuários", 
         description: "Permite que o Admin posso ver todos os usuários enquanto o Gestor ver todos da sua empresa"
@@ -25,7 +25,7 @@ export class UserController {
     async findAllUser(@GetUser() user: any) {
         if(user.role == UserRole.ADMIN) {
             return await this.userSevice.getAllUser()
-        } else if(user.role == UserRole.MANAGER) {
+        } else if(user.role == UserRole.ORGANIZER) {
             return await this.userSevice.getAllUserByCorporation(user.corporationId)
         } else {
             throw new UnauthorizedException('Usuário sem permissão')
@@ -33,7 +33,7 @@ export class UserController {
     }
 
     @Get(':id')
-    @UseGuards(AdminOrManagerGuard)
+    @UseGuards(AdminOrOrganizerGuard)
     @ApiOperation({
         summary: "Listar usuário pelo Id",
         description: "Permite mostra um usuário pelo Id"
@@ -45,7 +45,7 @@ export class UserController {
     }
 
     @Delete(':id')
-    @UseGuards(AdminOrManagerGuard)
+    @UseGuards(AdminOrOrganizerGuard)
     @ApiOperation({
         summary: "Deleta um usuário",
         description: "Permite deleta um usuário pelo Id"

@@ -8,7 +8,7 @@ export class CreateUserInviteDto {
     @IsNotEmpty({message: "O email é obrigatório"})
     email: string
     
-    @ApiProperty({example: UserRole.COMMON, description: "Cargo do usuário", enum: UserRole})
+    @ApiProperty({example: UserRole.COLLABORATOR, description: "Cargo do usuário", enum: UserRole})
     @IsEnum(UserRole)
     @IsNotEmpty({message: "o cargo é obrigatório"})
     role: UserRole

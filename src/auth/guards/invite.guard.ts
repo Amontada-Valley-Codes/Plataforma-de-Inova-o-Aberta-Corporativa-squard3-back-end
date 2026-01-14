@@ -15,10 +15,11 @@ export class InviteRoleGuard implements CanActivate {
 
         // 2. Define as regras de permissão
         const permissions: { [key in UserRole]: UserRole[] } = {
-            [UserRole.ADMIN]: [UserRole.COMMON, UserRole.EVALUATOR, UserRole.MANAGER, UserRole.ADMIN,UserRole.STARTUP_MEMBER],
-            [UserRole.MANAGER]: [UserRole.COMMON, UserRole.EVALUATOR],
-            [UserRole.EVALUATOR]: [], // Não pode convidar ninguém
-            [UserRole.COMMON]: [], // Não pode convidar ninguém
+            [UserRole.ADMIN]: [UserRole.COLLABORATOR, UserRole.OBSERVER, UserRole.ORGANIZER, UserRole.ADMIN,UserRole.STARTUP_MEMBER, UserRole.TECHNOLOGY_OFFICE],
+            [UserRole.ORGANIZER]: [UserRole.COLLABORATOR, UserRole.OBSERVER, UserRole.TECHNOLOGY_OFFICE],
+            [UserRole.OBSERVER]: [], // Não pode convidar ninguém
+            [UserRole.COLLABORATOR]: [], // Não pode convidar ninguém
+            [UserRole.TECHNOLOGY_OFFICE]: [], // Não pode convidar ninguém
             [UserRole.STARTUP_MEMBER]: [], // Não pode convidar ninguém
             
         };

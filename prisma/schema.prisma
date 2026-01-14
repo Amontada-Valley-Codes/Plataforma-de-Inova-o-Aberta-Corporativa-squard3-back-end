@@ -151,7 +151,7 @@ model User {
   name          String
   email         String            @unique
   password      String
-  role          UserRole          @default(COMMON)
+  role          UserRole          @default(COLLABORATOR)
 
   corporationId String?
   corporation   Corporation?      @relation(fields: [corporationId], references: [id], onDelete: Cascade)
@@ -167,11 +167,12 @@ model User {
 }
 
 enum UserRole {
-  COMMON
-  EVALUATOR
-  MANAGER
+  COLLABORATOR
+  OBSERVER
+  ORGANIZER
   ADMIN
   STARTUP_MEMBER
+  TECHNOLOGY_OFFICE
 }
 
 model Connection {
