@@ -14,6 +14,7 @@ import { VotesModule } from './votes/votes.module';
 import { FileModule } from './file/file.module';
 import { PocModule } from './poc/poc.module';
 import { ProfileModule } from './profile/profile.module';
+import { StrategicObjectiveModule } from './strategic-objective/strategic-objective.module';
 
 @Module({
   imports: [
@@ -38,7 +39,7 @@ import { ProfileModule } from './profile/profile.module';
       }),
       inject: [ConfigService],
 
-    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule, FileModule, PocModule, ProfileModule],
+    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule, FileModule, PocModule, ProfileModule, StrategicObjectiveModule],
   controllers: [],
   providers: [],
 })

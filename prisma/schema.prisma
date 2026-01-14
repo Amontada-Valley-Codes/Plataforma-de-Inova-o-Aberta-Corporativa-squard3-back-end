@@ -41,6 +41,7 @@ model Challenge {
   comments      Comment[]
   evaluations   Evaluation[]
   pocs          ProofOfConcept[]
+  strategicObjectives ChallengeStrategicObjective[]
 }
 enum challengeSector {
   HEALTH
@@ -55,6 +56,36 @@ enum PublishOption {
   RESTRICTED
 }
 
+model StrategicObjective {
+  id            String   @id @default(uuid())
+  title         String
+  isActive      Boolean  @default(true)
+
+  corporationId String
+  corporation   Corporation @relation(fields: [corporationId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  challenges    ChallengeStrategicObjective[]
+}
+
+model ChallengeStrategicObjective {
+  id                   String   @id @default(uuid())
+
+  challengeId           String
+  challenge             Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  strategicObjectiveId  String
+  strategicObjective    StrategicObjective @relation(fields: [strategicObjectiveId], references: [id])
+
+  // HISTÓRICO (snapshot)
+  objectiveTitleSnapshot String
+
+  createdAt             DateTime @default(now())
+
+  @@unique([challengeId, strategicObjectiveId])
+}
 model Startup {
   id              String        @id @default(uuid())
   name            String
@@ -112,6 +143,7 @@ model Corporation {
 
   challenges      Challenge[]
   users           User[]
+  strategicObjective    StrategicObjective[]
 }
 
 model User {
