@@ -240,6 +240,35 @@ export class PocService {
       },
     };
   }
+
+  async filter(filter:{ status?: statusPOC }) {
+    return await this.prisma.proofOfConcept.findMany({
+      where: {
+        ...(filter.status && { status:filter.status }), // Filtra apenas se o status for fornecido
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        contactPerson: true,
+        challengeId: true,
+        startupId: true,
+        createdById: true,
+        filePath: true,
+        status:true,
+        startup: {
+          select: {
+            name: true,
+            areaOfExpertise: true
+          }
+        }
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
   async updateStatus(id: string, newStatus: statusPOC): Promise<ProofOfConcept> {
     const existingPoC = await this.prisma.proofOfConcept.findUnique({ where: { id } });
 

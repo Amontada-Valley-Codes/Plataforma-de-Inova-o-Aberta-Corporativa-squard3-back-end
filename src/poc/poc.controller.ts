@@ -11,6 +11,7 @@ import { multerOptions } from 'src/file/uploads.config';
 import { plainToInstance } from 'class-transformer';
 import { PocResponseDto } from './dto/PocResponseDto.dto';
 import { UpdatePocStatusDto } from './dto/update-poc-status.dto';
+import { GetPocFilterDto } from './dto/get-poc-filter.dto';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('poc')
@@ -150,6 +151,17 @@ export class PocController {
     }
 
     return await this.pocService.findPaginedAllPoc(page, limit);
+  }
+
+  @Get('filter/')
+  @ApiOperation({ summary: 'Listar POCs filtradas' })
+  @ApiResponse({ status: 200, type: [PocResponseDto] })
+  async findByStatus(@Query() filterDto: GetPocFilterDto) {
+    const pocs = await this.pocService.filter(filterDto);
+    
+    return plainToInstance(PocResponseDto, pocs, {
+      excludeExtraneousValues: true,
+    });
   }
 
   @Get(':id')
