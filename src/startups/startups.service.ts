@@ -126,8 +126,8 @@ export class StartupsService {
       throw new NotFoundException(`Startup com ID ${startupId} não encontrada.`);
     }
 
-    const updateData: { startupStatus: StartupStatus; reason?: string | null } = {
-      startupStatus: newStatus,
+    const updateData: { StartupStatus: StartupStatus; reason?: string | null } = {
+      StartupStatus: newStatus,
     };
 
     if (newStatus === StartupStatus.APPROVED || newStatus === StartupStatus.PENDING) {
