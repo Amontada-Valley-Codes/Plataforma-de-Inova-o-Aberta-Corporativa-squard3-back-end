@@ -11,7 +11,7 @@ import { multerOptions } from 'src/file/uploads.config';
 import { plainToInstance } from 'class-transformer';
 import { PocResponseDto } from './dto/PocResponseDto.dto';
 import { UpdatePocStatusDto } from './dto/update-poc-status.dto';
-import { GetPocFilterDto } from './dto/get-poc-filter.dto';
+import { GetPocFilterDto, PaginatedPocResponseDto } from './dto/get-poc-filter.dto';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('poc')
@@ -154,14 +154,24 @@ export class PocController {
   }
 
   @Get('filter/')
-  @ApiOperation({ summary: 'Listar POCs filtradas' })
-  @ApiResponse({ status: 200, type: [PocResponseDto] })
-  async findByStatus(@Query() filterDto: GetPocFilterDto) {
-    const pocs = await this.pocService.filter(filterDto);
-    
-    return plainToInstance(PocResponseDto, pocs, {
+  @ApiOperation({ summary: 'Listar POCs filtradas com paginação' })
+  @ApiResponse({
+    status: 200,
+    type: PaginatedPocResponseDto
+  })
+  async findByfilter(@Query() filterDto: GetPocFilterDto) {
+
+    if (filterDto.page < 1 || filterDto.limit < 1) {
+      throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
+    }
+
+    const { data, meta } = await this.pocService.filter(filterDto);
+
+    const instances = plainToInstance(PocResponseDto, data, {
       excludeExtraneousValues: true,
     });
+
+    return { data: instances, meta };
   }
 
   @Get(':id')

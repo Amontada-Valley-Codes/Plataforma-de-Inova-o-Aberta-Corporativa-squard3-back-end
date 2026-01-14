@@ -7,6 +7,7 @@ import { FileObject } from 'src/file/interfaces/fileObject.interface';
 import { UploadPocDto } from './dto/upload-poc.dto';
 import { PocCreateInput } from './interfaces/poc-create-input.interface';
 import { PocResponseDto } from './dto/PocResponseDto.dto';
+import { GetPocFilterDto } from './dto/get-poc-filter.dto';
 
 @Injectable()
 export class PocService {
@@ -241,32 +242,51 @@ export class PocService {
     };
   }
 
-  async filter(filter:{ status?: statusPOC }) {
-    return await this.prisma.proofOfConcept.findMany({
-      where: {
-        ...(filter.status && { status:filter.status }), // Filtra apenas se o status for fornecido
-      },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        contactPerson: true,
-        challengeId: true,
-        startupId: true,
-        createdById: true,
-        filePath: true,
-        status:true,
-        startup: {
-          select: {
-            name: true,
-            areaOfExpertise: true
+  async filter(filter: GetPocFilterDto) {
+    const { status, page = 1, limit = 10 } = filter;
+    const skip = (page - 1) * limit;
+
+    const [pocs, total] = await Promise.all([
+      this.prisma.proofOfConcept.findMany({
+        where: {
+          ...(status && { status }),
+        },
+        take: limit,
+        skip: skip,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          contactPerson: true,
+          challengeId: true,
+          startupId: true,
+          createdById: true,
+          filePath: true,
+          status: true,
+          startup: {
+            select: {
+              name: true,
+              areaOfExpertise: true
+            }
           }
-        }
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+      }),
+      this.prisma.proofOfConcept.count({
+        where: { ...(status && { status }) }
+      })
+    ]);
+
+    return {
+      data: pocs,
+      meta: {
+        total,
+        page,
+        lastPage: Math.ceil(total / limit),
+      }
+    };
   }
 
   async updateStatus(id: string, newStatus: statusPOC): Promise<ProofOfConcept> {
