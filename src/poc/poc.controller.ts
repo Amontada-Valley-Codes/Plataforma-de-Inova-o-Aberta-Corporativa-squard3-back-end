@@ -11,7 +11,7 @@ import { multerOptions } from 'src/file/uploads.config';
 import { plainToInstance } from 'class-transformer';
 import { PocResponseDto } from './dto/PocResponseDto.dto';
 import { UpdatePocStatusDto } from './dto/update-poc-status.dto';
-import { GetPocFilterDto, PaginatedPocResponseDto } from './dto/get-poc-filter.dto';
+import { GetPocFilterDto } from './dto/get-poc-filter.dto';
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
 @Controller('poc')
@@ -115,63 +115,24 @@ export class PocController {
     summary: 'Lista paginada de todos os POCs',
     description: 'Retorna todos os Proofs of Concept de todos os desafios'
   })
-
-  @ApiQuery({
-    name: 'page',
-    required: false,
-    type: Number,
-    description: 'Número da página. Padrão: 1',
-    example: 1
-  })
-  @ApiQuery({
-    name: 'limit',
-    required: false,
-    type: Number,
-    description: 'Número de itens por página. Padrão: 10',
-    example: 10
-  })
-
   @ApiResponse({
     status: 200,
     description: 'Lista de POCs paginada com sucesso.',
     // type: PaginatedPocResponseDto, // Mantenha o type de resposta se definiu
   })
-
   @ApiResponse({
     status: 400,
     description: 'Os parâmetros de página ou limite são inválidos.'
   })
   async getPaginatedPocsAll(
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query() filterDto: GetPocFilterDto 
   ) {
-
-    if (page < 1 || limit < 1) {
-      throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
-    }
-
-    return await this.pocService.findPaginedAllPoc(page, limit);
-  }
-
-  @Get('filter/')
-  @ApiOperation({ summary: 'Listar POCs filtradas com paginação' })
-  @ApiResponse({
-    status: 200,
-    type: PaginatedPocResponseDto
-  })
-  async findByfilter(@Query() filterDto: GetPocFilterDto) {
 
     if (filterDto.page < 1 || filterDto.limit < 1) {
       throw new HttpException('Os parâmetros de página e limite devem ser maiores que zero.', HttpStatus.BAD_REQUEST);
     }
 
-    const { data, meta } = await this.pocService.filter(filterDto);
-
-    const instances = plainToInstance(PocResponseDto, data, {
-      excludeExtraneousValues: true,
-    });
-
-    return { data: instances, meta };
+    return await this.pocService.findPaginedAllPoc(filterDto.page, filterDto.limit,filterDto.status);
   }
 
   @Get(':id')
