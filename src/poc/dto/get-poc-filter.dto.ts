@@ -1,17 +1,18 @@
 import { IsEnum, IsNumber, IsOptional, Min } from 'class-validator';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { PocResponseDto } from './PocResponseDto.dto';
+import { statusPOC } from '@prisma/client';
 
-export enum statusPOC {
-  PENDING = 'PENDING',
-  ACCEPTED = 'ACCEPTED',
-  REJECTED = 'REJECTED',
-}
+
 
 export class GetPocFilterDto {
-  @ApiPropertyOptional({ enum: statusPOC, example: statusPOC.PENDING })
+  @ApiPropertyOptional({
+    description: 'Status do POC para filtragem',
+    enum: statusPOC, 
+    example: statusPOC.PENDING
+  })
   @IsEnum(statusPOC)
+  @IsOptional()
   status?: statusPOC;
 
   @ApiPropertyOptional({ 
@@ -35,23 +36,4 @@ export class GetPocFilterDto {
   @IsNumber()
   @Min(1)
   limit: number = 10;
-}
-
-export class PaginationMetaDto {
-  @ApiProperty({ example: 100 })
-  total: number;
-
-  @ApiProperty({ example: 1 })
-  page: number;
-
-  @ApiProperty({ example: 10 })
-  lastPage: number;
-}
-
-export class PaginatedPocResponseDto {
-  @ApiProperty({ type: [PocResponseDto] })
-  data: PocResponseDto[];
-
-  @ApiProperty()
-  meta: PaginationMetaDto;
 }
