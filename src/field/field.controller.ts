@@ -1,15 +1,19 @@
-import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
   ApiParam,
   ApiBody,
   ApiResponse,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { FieldService } from './field.service';
 import { CreateFieldDto } from './dto/field-create.dto';
 import { UpdateFieldDto } from './dto/field-update.dto';
+import { jwtAuthGuard } from 'src/auth/jwt.guard';
 
+@ApiBearerAuth()
+@UseGuards(jwtAuthGuard)
 @ApiTags('Fields')
 @Controller('forms')
 export class FieldController {
