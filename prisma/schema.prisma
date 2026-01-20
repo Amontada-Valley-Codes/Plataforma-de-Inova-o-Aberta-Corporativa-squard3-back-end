@@ -290,7 +290,7 @@ model FormField {
   placeholder String?
   required Boolean @default(false)
   order Int @default(0) // Para o front ordenar os campos
-  
+  options String[]
   // Controle de Deleção/Edição
   deletedAt DateTime? // Se preenchido, o campo foi "removido" pelo admin
 
