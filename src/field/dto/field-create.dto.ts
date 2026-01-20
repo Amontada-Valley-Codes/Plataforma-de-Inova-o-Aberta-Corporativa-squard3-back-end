@@ -6,6 +6,7 @@ import {
   IsInt,
   Min,
   IsEnum,
+  IsArray,
 } from 'class-validator';
 import {
   ApiProperty,
@@ -61,11 +62,11 @@ export class CreateFieldDto {
   @IsOptional()
   order?: number = 0;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     example: ['Opção A', 'Opção B'],
     description:
       'Opções do campo quando o tipo for select, radio ou checkbox',
   })
-  @IsOptional()
-  options?: any;
+  @IsArray()
+  options: string[];
 }
