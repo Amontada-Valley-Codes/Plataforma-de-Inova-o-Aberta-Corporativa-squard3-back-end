@@ -9,6 +9,8 @@ import {
 import { SubmissionService } from './submission.service';
 import { FormService } from 'src/form/form.service';
 import { CreateSubmissionDto } from './dto/submission-create.dto';
+import { SubmissionDetailResponseDto } from './dto/response/submission-detail-response.dto';
+import { FormSubmissionsResponseDto } from './dto/response/submission-form-reponse.dto';
 
 @ApiTags('Submissions')
 @Controller('submissions')
@@ -54,6 +56,7 @@ export class SubmissionController {
   @ApiResponse({
     status: 200,
     description: 'Submissão encontrada com sucesso',
+    type: SubmissionDetailResponseDto
   })
   @ApiResponse({
     status: 404,
@@ -77,6 +80,7 @@ export class SubmissionController {
 @ApiResponse({
   status: 200,
   description: 'Lista de submissões retornada com sucesso',
+  type: [FormSubmissionsResponseDto]
 })
 @ApiResponse({
   status: 404,

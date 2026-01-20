@@ -34,16 +34,23 @@ export class SubmissionService {
 
   async getById(id: string) {
     return this.prisma.submission.findUnique({
-      where: { id },
-      include: {
-        form: { select: { title: true } },
-        answers: {
-          include: {
-            field: { select: { label: true, type: true } }
+    where: { id },
+    include: {
+      form: {
+        select: { title: true } 
+      },
+      answers: {
+        select: {
+          id: true,
+          value: true,
+          fieldId: true,
+          field: {
+            select: { label: true, type: true } 
           }
         }
       }
-    });
+    }
+  });
   }
 
 async findAllByForm(formId: string) {
@@ -56,23 +63,23 @@ async findAllByForm(formId: string) {
       throw new NotFoundException('Formulário não encontrado');
     }
 
-    console.log("passou aqui")
     return this.prisma.submission.findMany({
       where: { formId },
-      include: {
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        createdAt: true,
+        formId: true,
         answers: {
           select: {
-            value:true,
-            fieldId:true,
+            value: true,
+            fieldId: true,
             field: {
-              select: {
-                label: true,
-              }
+              select: { label: true }
             }
           }
         }
-      },
-      orderBy: { createdAt: 'desc' } // Mais recentes primeiro
+      }
     });
   }
 }
