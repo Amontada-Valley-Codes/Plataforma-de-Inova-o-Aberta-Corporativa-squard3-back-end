@@ -8,6 +8,8 @@ import {
 } from '@nestjs/swagger';
 import { FormService } from './form.service';
 import { CreateFormDto } from './dto/form-create.dto';
+import { FormListItemDto } from './dto/response/form-list-item.dto';
+import { FormWithFieldsDto } from './dto/response/form-with-fields.dto';
 
 @ApiTags('Forms')
 @Controller('forms')
@@ -44,9 +46,10 @@ export class FormController {
   @ApiResponse({
     status: 200,
     description: 'Lista de formulários retornada com sucesso',
+    type:[FormListItemDto]
   })
-  findAll() {
-    return this.formService.findAll();
+  async findAll() {
+    return await this.formService.findAll();
   }
 
   // =============================
@@ -65,6 +68,7 @@ export class FormController {
   @ApiResponse({
     status: 200,
     description: 'Formulário encontrado com sucesso',
+    type: [FormWithFieldsDto]
   })
   @ApiResponse({
     status: 404,
