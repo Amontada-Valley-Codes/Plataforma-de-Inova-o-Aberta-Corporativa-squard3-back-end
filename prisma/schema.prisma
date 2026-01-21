@@ -101,7 +101,7 @@ model Startup {
   pitch           String
   links           String[]
   reason          String?
-  logo            Json?
+  logo            Json         
   StartupStatus   StartupStatus @default(PENDING)
   
   connections     Connection[]
