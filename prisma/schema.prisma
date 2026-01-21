@@ -90,6 +90,7 @@ model Startup {
   id              String        @id @default(uuid())
   name            String
   contactEmail    String?       @unique
+  contactPhone    String?       @unique
   cnpj            String        @unique @db.VarChar(18)
   areaOfExpertise String
   problemsSolved  String
@@ -100,6 +101,7 @@ model Startup {
   pitch           String
   links           String[]
   reason          String?
+  logo            Json?
   StartupStatus   StartupStatus @default(PENDING)
   
   connections     Connection[]
