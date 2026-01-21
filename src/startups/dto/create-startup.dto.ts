@@ -1,7 +1,7 @@
 
 import { ApiProperty } from '@nestjs/swagger'; 
 import { MaturityStage } from '@prisma/client';
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsString, Length } from 'class-validator';
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, IsUrl, Length } from 'class-validator';
 
 export class CreateStartupDto {
   @ApiProperty({
@@ -19,6 +19,13 @@ export class CreateStartupDto {
   @IsEmail()
   @IsString()
   contactEmail: string;
+
+  @ApiProperty({
+    description: 'Telefone de contato principal da Startup.',
+    example: '(88)9 9999-9999',
+  })
+  @IsString()
+  contactPhone: string;
 
   @ApiProperty({
     description: 'CNPJ da Startup no formato XX.XXX.XXX/XXXX-XX.',
@@ -96,4 +103,11 @@ export class CreateStartupDto {
   @IsArray()
   @IsString({ each: true })
   links: string[];
+
+  @ApiProperty({ example: "http://luarDoSertao.com/logo.png", description: "logo do lugar" })
+  @IsString({ message: "O link da logo deve ser uma string" })
+  @IsUrl({}, { message: "A logo deve ser uma  url" })
+  @IsOptional()
+  logo?: string
+
 }
