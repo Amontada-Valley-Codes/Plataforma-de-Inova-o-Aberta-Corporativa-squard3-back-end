@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -6,6 +6,7 @@ import {
   ApiBody,
   ApiResponse,
   ApiBearerAuth,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { SubmissionService } from './submission.service';
 import { FormService } from 'src/form/form.service';
@@ -13,6 +14,8 @@ import { CreateSubmissionDto } from './dto/submission-create.dto';
 import { SubmissionDetailResponseDto } from './dto/response/submission-detail-response.dto';
 import { FormSubmissionsResponseDto } from './dto/response/submission-form-reponse.dto';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { GetUser } from 'src/decorators/user.decorator';
+import { FunnelStage } from '@prisma/client';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -39,8 +42,8 @@ export class SubmissionController {
     status: 201,
     description: 'Submissão criada com sucesso',
   })
-  async create(@Body() dto: CreateSubmissionDto) {
-    return this.submissionService.submit(dto);
+  async create(@Body() dto: CreateSubmissionDto, @GetUser() user: any,) {
+    return this.submissionService.submit(dto, user.userId);
   }
 
   // =============================
@@ -92,5 +95,24 @@ export class SubmissionController {
 })
 async findAllByForm(@Param('formId') formId: string) {
   return this.submissionService.findAllByForm(formId);
+}
+
+
+@Get('challenge/:challengeId')
+@ApiQuery({
+    name: 'stage',
+    enum: FunnelStage, // Isso cria o dropdown no Swagger com os seus Enums
+    required: false,
+    description: 'Filtre as respostas por uma etapa específica do funil'
+  })
+@ApiOperation({
+  summary: 'Listar submissões de um desafio',
+  description: 'Retorna todas as respostas de startups vinculadas a um desafio específico',
+})
+async findAllByChallenge(
+  @Param('challengeId') challengeId: string,
+  @Query('stage') stage?: FunnelStage // Filtro opcional para ver respostas de uma etapa específica
+) {
+  return this.submissionService.findAllByChallenge(challengeId, stage);
 }
 }

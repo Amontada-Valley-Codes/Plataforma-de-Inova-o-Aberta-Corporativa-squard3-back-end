@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -6,12 +6,15 @@ import {
   ApiBody,
   ApiResponse,
   ApiBearerAuth,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { FormService } from './form.service';
 import { CreateFormDto } from './dto/form-create.dto';
 import { FormListItemDto } from './dto/response/form-list-item.dto';
 import { FormWithFieldsDto } from './dto/response/form-with-fields.dto';
 import { jwtAuthGuard } from 'src/auth/jwt.guard';
+import { GetUser } from 'src/decorators/user.decorator';
+import { FunnelStage } from '@prisma/client';
 
 @ApiBearerAuth()
 @UseGuards(jwtAuthGuard)
@@ -35,8 +38,8 @@ export class FormController {
     status: 201,
     description: 'Formulário criado com sucesso',
   })
-  create(@Body() dto: CreateFormDto) {
-    return this.formService.create(dto);
+  create(@Body() dto: CreateFormDto,@GetUser() user: any) {
+    return this.formService.create(dto,user.userId,user.corporationId);
   }
 
   // =============================
@@ -52,9 +55,31 @@ export class FormController {
     description: 'Lista de formulários retornada com sucesso',
     type:[FormListItemDto]
   })
-  async findAll() {
-    return await this.formService.findAll();
+  async findAll(@GetUser() user: any) {
+    return await this.formService.findAll(user.corporationId);
   }
+
+  @Get()
+  @ApiOperation({
+    summary: 'Listar todos os formulários',
+    description: 'Retorna todos os formulários cadastrados',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de formulários retornada com sucesso',
+    type:[FormListItemDto]
+  })
+  @ApiQuery({
+    name: 'stage',
+    enum: FunnelStage,
+    required: true,
+    description: 'Filtre as respostas por uma etapa específica do funil'
+  })
+  async findByChallenge(@GetUser() user: any,  @Query('stage') stage: FunnelStage ) {
+    return await this.formService.findByStage(user.corporationId,stage);
+  }
+
+  
 
   // =============================
   // BUSCAR FORMULÁRIO POR ID

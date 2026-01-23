@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
-
+import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { FunnelStage } from "@prisma/client";
 export class CreateFormDto {
   @ApiProperty({
     example: 'Cadastro de Usuário',
@@ -23,4 +23,13 @@ export class CreateFormDto {
    @IsString()
    @IsNotEmpty({ message: 'a versão é obrigatória' })
    version: string;
+
+  
+  @ApiProperty({
+      enum: FunnelStage,
+      description: 'Novo status do FunnelStage para o challenge.',
+      example: FunnelStage.PRE_SCREENING
+    })
+  @IsEnum(FunnelStage)
+  stage: FunnelStage
 }

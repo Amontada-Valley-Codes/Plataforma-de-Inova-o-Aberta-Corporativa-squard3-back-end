@@ -3,25 +3,29 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateFormDto } from './dto/form-create.dto';
 import { FormListItemDto } from './dto/response/form-list-item.dto';
 import { FormFieldDto, FormWithFieldsDto } from './dto/response/form-with-fields.dto';
+import { FunnelStage } from '@prisma/client';
 
 @Injectable()
 export class FormService {
   constructor(private prisma: PrismaService) {}
-async create(dto: CreateFormDto) {
+async create(dto: CreateFormDto, userId:string, corporationId:string) {
     return this.prisma.form.create({
       data: {
         title: dto.title,
         description: dto.description,
-        version: dto.version
+        version: dto.version,
+        stage:dto.stage,
+        userId,
+        corporationId
       },
     });
   }
   private formatDateBR(date: Date): string {
     return new Intl.DateTimeFormat('pt-BR').format(date);
   }
-  async findAll(): Promise<FormListItemDto[]> {
+  async findAll(corporationId:string): Promise<FormListItemDto[]> {
   const forms = await this.prisma.form.findMany({
-    where: { deletedAt: null },
+    where: { deletedAt: null, corporationId },
     include: {
       _count: {
         select: { fields: { where: { deletedAt: null } } },
@@ -33,10 +37,32 @@ async create(dto: CreateFormDto) {
     id: form.id,
     title: form.title,
     description: form.description,
+    stage: form.stage,
     version: form.version,
     createdAt: this.formatDateBR(form.createdAt),
     fieldsCount: form._count.fields,
   }));
+}
+
+async findByStage(corporationId: string, stage: FunnelStage) {
+  const form = await this.prisma.form.findMany({
+    where: {
+        corporationId,
+        stage
+    },
+    include: {
+      fields: {
+        where: { deletedAt: null },
+        orderBy: { order: 'asc' }
+      }
+    }
+  });
+
+  if (!form) {
+    throw new NotFoundException(`Nenhum formulário configurado para a etapa ${stage}`);
+  }
+
+  return form;
 }
 
   async findOne(id: string): Promise<FormWithFieldsDto> {
