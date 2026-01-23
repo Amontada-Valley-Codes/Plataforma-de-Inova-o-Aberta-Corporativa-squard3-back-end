@@ -18,14 +18,6 @@ export class AnswerDto {
   @IsString()
   @IsNotEmpty({ message: 'O valor da resposta não pode estar vazio' })
   value: string;
-
-  @ApiProperty({
-    example: 'uuid-do-desafio',
-    description: 'ID do desafio',
-  })
-  @IsString()
-  @IsNotEmpty()
-  challengeId: string;
 }
 
 export class CreateSubmissionDto {
