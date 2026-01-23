@@ -195,12 +195,15 @@ export class PocService {
     return resultado
   }
 
-  async findPaginedAllPoc(page: number, limit: number) {
+  async findPaginedAllPoc(page: number, limit: number, status?:statusPOC ) {
 
     const skip = (page - 1) * limit;
     const take = limit;
 
+    const whereCondition = status ? {status} : {}
+
     const pocsPaginados = await this.prisma.proofOfConcept.findMany({
+      where: whereCondition,
       skip: skip,
       take: take,
       orderBy: {
@@ -240,6 +243,8 @@ export class PocService {
       },
     };
   }
+
+
   async updateStatus(id: string, newStatus: statusPOC): Promise<ProofOfConcept> {
     const existingPoC = await this.prisma.proofOfConcept.findUnique({ where: { id } });
 

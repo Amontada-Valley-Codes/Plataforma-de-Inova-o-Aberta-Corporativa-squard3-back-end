@@ -2,10 +2,11 @@ import { Module } from '@nestjs/common';
 import { StartupsService } from './startups.service';
 import { StartupsController } from './startups.controller';
 import { PrismaModule } from 'src/prisma/prisma.module';
-import { PrismaService } from '../prisma/prisma.service';
+import { CloudinaryService } from './cloudinary.service';
 
 @Module({
-  providers: [StartupsService,PrismaService],
+  imports:[PrismaModule],
+  providers: [StartupsService, CloudinaryService],
   controllers: [StartupsController],
   exports: [StartupsService], 
 })

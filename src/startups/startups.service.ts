@@ -43,6 +43,7 @@ export class StartupsService {
               update: { name: startups.name }, 
               create: {
                 ...startups, 
+                logo:{},
                 StartupStatus: StartupStatus.APPROVED, 
                 reason: null,
               },
@@ -88,11 +89,26 @@ export class StartupsService {
   async create(data: CreateStartupDto): Promise<Startup> {
     try {
       const newStartup = await this.prisma.startup.create({
-        data: data as Prisma.StartupCreateInput,
+        data:{
+          areaOfExpertise:data.areaOfExpertise,
+          cnpj:data.cnpj,
+          location:data.location,
+          maturityStage:data.maturityStage,
+          name:data.name,
+          pitch:data.pitch,
+          problemsSolved:data.problemsSolved,
+          technologies:data.technologies,
+          contactEmail:data.contactEmail,
+          contactPhone:data.contactPhone,
+          founders:data.founders,
+          links:data.links,
+          logo:data.logo || Prisma.JsonNull,
+          StartupStatus:StartupStatus.PENDING
+        },
       });
 
       const userEmail = newStartup.contactEmail || `contato_${newStartup.cnpj}@plataforma.com`;
-      const senhaPadrao = 'startup1342';
+      const senhaPadrao = 'startup1342@';
       const hashedPassword = await bcrypt.hash(senhaPadrao, 10);
 
       await this.prisma.user.create({

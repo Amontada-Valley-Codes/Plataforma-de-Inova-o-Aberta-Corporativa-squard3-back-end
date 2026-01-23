@@ -14,6 +14,9 @@ import { VotesModule } from './votes/votes.module';
 import { FileModule } from './file/file.module';
 import { PocModule } from './poc/poc.module';
 import { ProfileModule } from './profile/profile.module';
+import { SubmissionModule } from './submission/submission.module';
+import { FieldModule } from './field/field.module';
+import { FormModule } from './form/form.module';
 import { StrategicObjectiveModule } from './strategic-objective/strategic-objective.module';
 
 @Module({
@@ -39,7 +42,7 @@ import { StrategicObjectiveModule } from './strategic-objective/strategic-object
       }),
       inject: [ConfigService],
 
-    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule, FileModule, PocModule, ProfileModule, StrategicObjectiveModule],
+    }), PrismaModule, AuthModule, EnterpriseModule, InviteModule,StartupsModule, DashboardModule, UserModule, ChallengesModule, CommentsModule, VotesModule, FileModule, PocModule, ProfileModule, StrategicObjectiveModule, FormModule, FieldModule, SubmissionModule ],
   controllers: [],
   providers: [],
 })
