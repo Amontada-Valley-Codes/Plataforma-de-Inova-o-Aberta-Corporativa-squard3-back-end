@@ -13,7 +13,7 @@ export class SubmissionService {
       const submission = await tx.submission.create({
         data: {
           formId: dto.formId,
-          challengeId:dto.formId,
+          challengeId:dto.challengeId,
           userId
         },
       });

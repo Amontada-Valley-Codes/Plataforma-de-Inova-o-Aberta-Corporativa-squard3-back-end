@@ -38,6 +38,14 @@ export class CreateSubmissionDto {
   formId: string;
 
   @ApiProperty({
+    example: 'uuid-do-desafio',
+    description: 'ID do desafio',
+  })
+  @IsString()
+  @IsNotEmpty()
+  challengeId: string;
+
+  @ApiProperty({
     type: [AnswerDto],
     description: 'Lista de respostas do formulário',
   })
